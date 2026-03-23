@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual envs
+.venv/
+venv/
+env/
+envs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs / temp
+*.log
+tmp/
+temp/
+
+# Large datasets and raw assets
+datasets/
+data/
+
+# Experiment outputs and model artifacts
+experiments/
+reports/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npz
+*.npy
+*.pkl
+*.rar
+*.zip
+
+# Notebook checkpoints
+.ipynb_checkpoints/
