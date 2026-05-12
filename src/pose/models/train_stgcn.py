@@ -1,5 +1,6 @@
 import argparse
 import csv
+import json
 import math
 import random
 from pathlib import Path
@@ -151,9 +152,31 @@ def extract_bvh_edges(source_path: Path) -> List[Tuple[int, int]]:
     return [(child, parent) for child, parent in enumerate(parents) if parent >= 0]
 
 
-def resolve_edges(rows: Sequence[Dict[str, str]], num_joints: int) -> List[Tuple[int, int]]:
+def load_subset_edges(manifest_dir: Path, num_joints: int) -> List[Tuple[int, int]]:
+    spec_path = manifest_dir / "subset_spec.json"
+    if not spec_path.exists():
+        return []
+    try:
+        payload = json.loads(spec_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return []
+    spec_num_joints = int(payload.get("num_joints", -1))
+    if spec_num_joints != num_joints:
+        return []
+    edges = payload.get("edges", [])
+    parsed: List[Tuple[int, int]] = []
+    for edge in edges:
+        if isinstance(edge, (list, tuple)) and len(edge) == 2:
+            parsed.append((int(edge[0]), int(edge[1])))
+    return parsed
+
+
+def resolve_edges(rows: Sequence[Dict[str, str]], num_joints: int, manifest_dir: Path) -> List[Tuple[int, int]]:
     if num_joints == 33:
         return MP_POSE_EDGES
+    subset_edges = load_subset_edges(manifest_dir, num_joints)
+    if subset_edges:
+        return subset_edges
     for row in rows:
         edges = extract_bvh_edges(Path(row.get("source_path", "")))
         if edges:
@@ -317,7 +340,7 @@ def main():
     val_ds = SkeletonEmotionDataset(val_rows, args.seq_len, label2id)
     if len(train_ds) == 0 or len(val_ds) == 0:
         raise RuntimeError("Empty train/val split. Try another val_ratio, seed, or group_key.")
-    edges = resolve_edges(rows, train_ds.num_joints)
+    edges = resolve_edges(rows, train_ds.num_joints, manifest_csv.parent)
     adjacency = build_adjacency(train_ds.num_joints, edges)
     train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=True)
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers, pin_memory=True)
