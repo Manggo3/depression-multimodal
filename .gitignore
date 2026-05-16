@@ -30,12 +30,22 @@ reports/
 *.pt
 *.pth
 *.ckpt
+*.safetensors
 *.onnx
 *.npz
 *.npy
 *.pkl
 *.rar
 *.zip
+
+# Raw media / motion capture assets
+*.avi
+*.mp4
+*.mov
+*.wav
+*.flac
+*.mocap
+*.bvh
 
 # Notebook checkpoints
 .ipynb_checkpoints/
