@@ -1,4 +1,5 @@
 import argparse
+import ast
 import csv
 import json
 import time
@@ -30,10 +31,10 @@ def get_audio_files(audio_dir: Path) -> List[Path]:
     return sorted(files)
 
 
-def get_audio_files_from_csv(csv_path: Path) -> List[Path]:
+def read_audio_rows_from_csv(csv_path: Path) -> List[Dict[str, str]]:
     if not csv_path.exists():
         raise FileNotFoundError(f"Audio csv not found: {csv_path.resolve()}")
-    files: List[Path] = []
+    rows: List[Dict[str, str]] = []
     with csv_path.open("r", newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         if not reader.fieldnames:
@@ -54,8 +55,17 @@ def get_audio_files_from_csv(csv_path: Path) -> List[Path]:
             ap = Path(raw)
             if not ap.is_absolute():
                 ap = (csv_path.parent / ap).resolve()
-            files.append(ap)
-    return sorted(files)
+            rows.append(
+                {
+                    "utt_id": (row.get("utt_id") or ap.stem).strip(),
+                    "wav_path": str(ap),
+                    "label_raw": (row.get("label_raw") or "").strip(),
+                    "label_eval": (row.get("label_eval") or row.get("label") or "").strip(),
+                    "split": (row.get("split") or "").strip(),
+                    "dataset_name": (row.get("dataset_name") or "").strip(),
+                }
+            )
+    return sorted(rows, key=lambda x: x["wav_path"])
 
 
 def get_audio_duration_seconds(audio_path: Path) -> float:
@@ -88,7 +98,12 @@ def load_transformers_model(model_id: str):
 
 
 def predict_transformers(clf, audio_path: Path) -> Tuple[str, float]:
-    preds = clf(str(audio_path))
+    import soundfile as sf
+
+    wav, sr = sf.read(str(audio_path))
+    if getattr(wav, "ndim", 1) > 1:
+        wav = np.mean(wav, axis=1)
+    preds = clf({"raw": wav, "sampling_rate": sr})
     if not preds:
         return "unknown", 0.0
     best = max(preds, key=lambda x: float(x.get("score", 0.0)))
@@ -111,6 +126,11 @@ def parse_funasr_result(output) -> Tuple[str, float]:
         first = output
 
     if isinstance(first, dict):
+        labels = first.get("labels")
+        scores = first.get("scores")
+        if isinstance(labels, list) and isinstance(scores, list) and labels and len(labels) == len(scores):
+            best_idx = int(np.argmax(np.asarray(scores, dtype=float)))
+            return str(labels[best_idx]), float(scores[best_idx])
         # Keep compatibility with different SER heads.
         for key in ("emotion", "label", "text"):
             if key in first:
@@ -126,9 +146,97 @@ def predict_funasr(model, audio_path: Path) -> Tuple[str, float]:
     return parse_funasr_result(output)
 
 
+def normalize_label(label: str) -> str:
+    s = str(label).strip().lower()
+    mapping = {
+        "happy": "happy",
+        "neutral": "neutral",
+        "sad": "sad",
+        "angry": "angry",
+    }
+    return mapping.get(s, s)
+
+
+def map_model_label(pred_raw: str, model_name: str, backend: str) -> Optional[str]:
+    s = str(pred_raw).strip()
+    sl = s.lower()
+    name = model_name.lower()
+
+    # transformers / SUPERB style labels
+    abbrev_mapping = {
+        "neu": "neutral",
+        "neutral": "neutral",
+        "hap": "happy",
+        "happy": "happy",
+        "sad": "sad",
+        "ang": "angry",
+        "angry": "angry",
+    }
+    if sl in abbrev_mapping:
+        return abbrev_mapping[sl]
+
+    # emotion2vec labels often look like "中立/neutral"
+    if "/" in s:
+        tail = s.split("/")[-1].strip().lower()
+        if tail in {"neutral", "happy", "sad", "angry"}:
+            return tail
+        if tail in {"disgusted", "fearful", "surprised", "other", "<unk>"}:
+            return None
+
+    # SenseVoice output includes tokens like <|NEUTRAL|>
+    if "<|neutral|>" in sl:
+        return "neutral"
+    if "<|happy|>" in sl:
+        return "happy"
+    if "<|sad|>" in sl:
+        return "sad"
+    if "<|angry|>" in sl:
+        return "angry"
+
+    # Some outputs may be serialized dict strings if older runs leaked them
+    if sl.startswith("{") and "'labels'" in sl and "'scores'" in sl:
+        try:
+            # best-effort only for compact dicts without ndarray payload
+            cleaned = s.split("'feats':")[0].rstrip(", ") + "}"
+            obj = ast.literal_eval(cleaned)
+            labels = obj.get("labels", [])
+            scores = obj.get("scores", [])
+            if labels and scores and len(labels) == len(scores):
+                best_idx = int(np.argmax(np.asarray(scores, dtype=float)))
+                return map_model_label(str(labels[best_idx]), model_name, backend)
+        except Exception:
+            return None
+
+    if name == "sensevoice_small":
+        if "neutral" in sl:
+            return "neutral"
+        if "happy" in sl:
+            return "happy"
+        if "sad" in sl:
+            return "sad"
+        if "angry" in sl:
+            return "angry"
+
+    return None
+
+
+def calc_metrics(y_true: List[str], y_pred: List[str]) -> Dict[str, object]:
+    if not y_true:
+        return {"accuracy": 0.0, "f1_macro": 0.0, "f1_per_class": {}}
+    from sklearn.metrics import accuracy_score, f1_score
+
+    labels = sorted(set(y_true) | set(y_pred))
+    class_f1 = f1_score(y_true, y_pred, average=None, labels=labels)
+    return {
+        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "f1_macro": float(f1_score(y_true, y_pred, average="macro")),
+        "f1_per_class": {label: round(float(score), 6) for label, score in zip(labels, class_f1)},
+    }
+
+
 def benchmark_one_model(
     spec: ModelSpec,
-    audio_files: List[Path],
+    audio_rows: List[Dict[str, str]],
     durations: Dict[str, float],
 ) -> Dict[str, object]:
     t_load0 = time.perf_counter()
@@ -151,9 +259,12 @@ def benchmark_one_model(
     file_results = []
     infer_seconds_total = 0.0
     audio_seconds_total = 0.0
+    y_true: List[str] = []
+    y_pred: List[str] = []
 
     if not backend_error:
-        for ap in audio_files:
+        for row in audio_rows:
+            ap = Path(row["wav_path"])
             t0 = time.perf_counter()
             try:
                 if spec.backend == "transformers":
@@ -169,21 +280,32 @@ def benchmark_one_model(
             dur = durations[str(ap)]
             infer_seconds_total += infer_t
             audio_seconds_total += dur
+            pred_eval = map_model_label(label, spec.name, spec.backend)
+            label_true = normalize_label(row.get("label_eval", ""))
+            if label_true and pred_eval:
+                y_true.append(label_true)
+                y_pred.append(pred_eval)
             file_results.append(
                 {
+                    "utt_id": row.get("utt_id", ap.stem),
                     "audio_path": str(ap),
                     "audio_seconds": round(dur, 4),
                     "infer_seconds": round(infer_t, 4),
                     "rtf": round(infer_t / max(dur, 1e-6), 4),
-                    "pred_label": label,
+                    "label_true": label_true,
+                    "label_raw": row.get("label_raw", ""),
+                    "pred_raw": label,
+                    "pred_eval": pred_eval,
                     "pred_score": round(float(score), 6),
                     "error": err,
                 }
             )
 
-    avg_infer = infer_seconds_total / max(len(audio_files), 1)
-    fps = len(audio_files) / max(infer_seconds_total, 1e-6)
+    n = len(audio_rows)
+    avg_infer = infer_seconds_total / max(n, 1)
+    fps = n / max(infer_seconds_total, 1e-6)
     rtf = infer_seconds_total / max(audio_seconds_total, 1e-6)
+    metrics = calc_metrics(y_true, y_pred)
 
     return {
         "model_name": spec.name,
@@ -194,12 +316,17 @@ def benchmark_one_model(
         "load_seconds": round(load_seconds, 4),
         "param_count": params,
         "param_memory_mb": None if mem_mb is None else round(mem_mb, 3),
-        "num_files": len(audio_files),
+        "num_samples": n,
+        "num_valid_predictions": len(y_true),
+        "valid_prediction_rate": round(len(y_true) / max(n, 1), 6),
         "total_audio_seconds": round(audio_seconds_total, 4),
         "total_infer_seconds": round(infer_seconds_total, 4),
-        "avg_infer_seconds_per_file": round(avg_infer, 4),
+        "avg_infer_seconds_per_sample": round(avg_infer, 4),
         "files_per_second": round(fps, 4),
         "rtf_total": round(rtf, 4),
+        "accuracy": round(metrics["accuracy"], 6),
+        "f1_macro": round(metrics["f1_macro"], 6),
+        "f1_per_class": metrics["f1_per_class"],
         "file_results": file_results,
     }
 
@@ -215,12 +342,17 @@ def write_csv(summary_rows: List[Dict[str, object]], save_csv: Path) -> None:
         "param_count",
         "param_memory_mb",
         "load_seconds",
-        "num_files",
+        "num_samples",
+        "num_valid_predictions",
+        "valid_prediction_rate",
         "total_audio_seconds",
         "total_infer_seconds",
-        "avg_infer_seconds_per_file",
+        "avg_infer_seconds_per_sample",
         "files_per_second",
         "rtf_total",
+        "accuracy",
+        "f1_macro",
+        "f1_per_class",
     ]
     with save_csv.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=keys)
@@ -251,13 +383,13 @@ def main() -> None:
     parser.add_argument(
         "--audio-csv",
         type=str,
-        default="datasets/iemocap/manifests/audio_session5.csv",
+        default="datasets/emotiontalk/manifests/audio_emotiontalk_4class_test.csv",
         help="CSV that contains audio paths (column: wav_path/audio_path/path).",
     )
     parser.add_argument(
         "--max-csv-files",
         type=int,
-        default=300,
+        default=0,
         help="Maximum number of audio files loaded from --audio-csv. Set <=0 for no limit.",
     )
     parser.add_argument(
@@ -281,18 +413,19 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if audio_csv is not None:
-        audio_files = get_audio_files_from_csv(audio_csv)
+        audio_rows = read_audio_rows_from_csv(audio_csv)
         if args.max_csv_files > 0:
-            audio_files = audio_files[: args.max_csv_files]
+            audio_rows = audio_rows[: args.max_csv_files]
         source_desc = f"csv={audio_csv.resolve()}"
     else:
         if not audio_dir.exists():
             raise FileNotFoundError(f"Audio directory not found: {audio_dir.resolve()}")
-        audio_files = get_audio_files(audio_dir)
+        audio_rows = [{"utt_id": p.stem, "wav_path": str(p), "label_raw": "", "label_eval": "", "split": "", "dataset_name": ""} for p in get_audio_files(audio_dir)]
         source_desc = f"audio_dir={audio_dir.resolve()}"
-    if len(audio_files) == 0:
+    if len(audio_rows) == 0:
         raise RuntimeError(f"No audio files found from {source_desc}")
 
+    audio_files = [Path(r["wav_path"]) for r in audio_rows]
     missing_files = [p for p in audio_files if not p.exists()]
     if missing_files:
         raise FileNotFoundError(
@@ -307,18 +440,22 @@ def main() -> None:
     all_results = []
     for spec in specs:
         print(f"[Benchmark] {spec.name} ({spec.backend}) ...")
-        res = benchmark_one_model(spec, audio_files, durations)
+        res = benchmark_one_model(spec, audio_rows, durations)
         all_results.append(res)
-        print(f"  status={res['status']}, infer={res['total_infer_seconds']}s, rtf={res['rtf_total']}")
+        print(
+            f"  status={res['status']}, files/s={res['files_per_second']}, "
+            f"valid_rate={res['valid_prediction_rate']}, "
+            f"acc={res['accuracy']}, f1={res['f1_macro']}"
+        )
 
-    summary_csv = out_dir / "ser_benchmark_summary.csv"
-    detail_json = out_dir / "ser_benchmark_details.json"
+    summary_csv = out_dir / "emotiontalk_audio_benchmark_summary.csv"
+    detail_json = out_dir / "emotiontalk_audio_benchmark_details.json"
     write_csv(all_results, summary_csv)
     detail_json.write_text(
         json.dumps(
             {
                 "audio_source": source_desc,
-                "num_audio_files": len(audio_files),
+                "num_audio_files": len(audio_rows),
                 "models": [r["model_name"] for r in all_results],
                 "results": all_results,
             },
