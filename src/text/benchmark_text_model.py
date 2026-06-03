@@ -9,6 +9,13 @@ from typing import Dict, List, Optional
 import numpy as np
 import torch
 
+try:
+    import truststore
+
+    truststore.inject_into_ssl()
+except Exception:
+    pass
+
 
 @dataclass
 class ModelSpec:
@@ -22,6 +29,8 @@ DEFAULT_MODELS = [
     ModelSpec("uer_jd_binary", "uer/roberta-base-finetuned-jd-binary-chinese"),
     ModelSpec("uer_dianping", "uer/roberta-base-finetuned-dianping-chinese"),
     ModelSpec("uer_jd_full", "uer/roberta-base-finetuned-jd-full-chinese"),
+    ModelSpec("wjl110_emotion_classifier", "WJL110/emotion-classifier"),
+    ModelSpec("johnson8187_chinese_emotion", "Johnson8187/Chinese-Emotion"),
 ]
 
 
@@ -78,15 +87,29 @@ def model_size(model) -> (int, float):
 
 def normalize_label(label: str) -> str:
     s = str(label).strip().lower()
-    if s in {"positive", "pos", "praise", "4", "5", "label_1"}:
-        return "happy"
-    if s in {"negative", "neg", "1", "2", "label_0"}:
-        return "sad"
+    if s in {"positive", "pos", "praise"}:
+        return "positive"
+    if s in {"negative", "neg"}:
+        return "negative"
+    if s.startswith("positive "):
+        return "positive"
+    if s.startswith("negative "):
+        return "negative"
     if s in {"neutral", "3"}:
         return "neutral"
-    if "angry" in s:
-        return "angry"
-    if s in {"happy", "sad", "angry", "neutral"}:
+    if s.startswith("star 1") or s.startswith("star 2"):
+        return "negative"
+    if s.startswith("star 3"):
+        return "neutral"
+    if s.startswith("star 4") or s.startswith("star 5"):
+        return "positive"
+    if s in {"joy", "happy", "gratitude", "love"}:
+        return "positive"
+    if s in {"sad", "sadness", "angry", "anger", "disgust", "fear", "frustration", "contempt"}:
+        return "negative"
+    if "angry" in s or "anger" in s:
+        return "negative"
+    if s in {"positive", "negative", "neutral"}:
         return s
     return s
 
@@ -94,21 +117,38 @@ def normalize_label(label: str) -> str:
 def map_model_label(label: str, model_id: str) -> str:
     s = str(label).strip().lower()
     mid = model_id.lower()
+    if "wjl110/emotion-classifier" in mid or "emotion-classifier" in mid:
+        if s == "label_0":
+            return "positive"
+        if s in {"label_1", "label_2"}:
+            return "negative"
+    if "johnson8187/chinese-emotion" in mid or "chinese-emotion" in mid:
+        mapping = {
+            "label_0": "neutral",   # 平淡语气
+            "label_1": "drop",      # 关切语调
+            "label_2": "positive",  # 开心语调
+            "label_3": "negative",  # 愤怒语调
+            "label_4": "negative",  # 悲伤语调
+            "label_5": "drop",      # 疑问语调
+            "label_6": "drop",      # 惊奇语调
+            "label_7": "negative",  # 厌恶语调
+        }
+        return mapping.get(s, s)
     if "jd-full" in mid:
-        if s in {"1", "label_0"}:
-            return "sad"
-        if s in {"2", "label_1"}:
-            return "sad"
-        if s in {"3", "label_2"}:
+        if s in {"1", "label_0"} or s.startswith("star 1"):
+            return "negative"
+        if s in {"2", "label_1"} or s.startswith("star 2"):
+            return "negative"
+        if s in {"3", "label_2"} or s.startswith("star 3"):
             return "neutral"
-        if s in {"4", "label_3"}:
-            return "happy"
-        if s in {"5", "label_4"}:
-            return "happy"
-    if s in {"positive", "pos", "label_1"}:
-        return "happy"
-    if s in {"negative", "neg", "label_0"}:
-        return "sad"
+        if s in {"4", "label_3"} or s.startswith("star 4"):
+            return "positive"
+        if s in {"5", "label_4"} or s.startswith("star 5"):
+            return "positive"
+    if s in {"positive", "pos", "label_1"} or s.startswith("positive "):
+        return "positive"
+    if s in {"negative", "neg", "label_0"} or s.startswith("negative "):
+        return "negative"
     if s in {"neutral"}:
         return "neutral"
     return normalize_label(s)
@@ -179,7 +219,7 @@ def benchmark_one_model(spec: ModelSpec, rows: List[Dict[str, str]], device: str
             total_infer += infer_s
 
             pred_norm = map_model_label(pred_raw, spec.model_id)
-            if gt:
+            if gt and pred_norm != "drop":
                 y_true.append(gt)
                 y_pred.append(pred_norm)
 
