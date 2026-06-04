@@ -152,10 +152,12 @@ def extract_one_utterance(row: Dict, out_frame_dir: Path,
         if not ret or frame is None:
             continue
 
-        # 保存帧
+        # 保存帧（用 imencode 绕过 cv2.imwrite 的中文路径问题）
         frame_filename = f"{utt_id}_frame{i}.jpg"
         frame_path = split_dir / frame_filename
-        cv2.imwrite(str(frame_path), frame, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        ret, buf = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        if ret:
+            frame_path.write_bytes(buf.tobytes())
 
         frame_rows.append({
             "utt_id": utt_id,
