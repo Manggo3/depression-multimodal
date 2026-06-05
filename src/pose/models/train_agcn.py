@@ -31,6 +31,9 @@ def seed_everything(seed: int) -> None:
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    if hasattr(torch.backends, "cudnn"):
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
 
 
 def load_manifest(path: Path) -> List[Dict[str, str]]:
@@ -423,6 +426,36 @@ def run_epoch(model, loader, criterion, optimizer, device, num_classes: int):
     return metrics
 
 
+def maybe_load_init_checkpoint(model: nn.Module, checkpoint_path: str) -> Dict[str, object]:
+    if not checkpoint_path:
+        return {"used": False, "loaded_keys": 0, "skipped_keys": 0, "path": ""}
+    ckpt_path = Path(checkpoint_path).expanduser().resolve()
+    ckpt = torch.load(ckpt_path, map_location="cpu")
+    state = ckpt["model_state"] if isinstance(ckpt, dict) and "model_state" in ckpt else ckpt
+    current = model.state_dict()
+    filtered = {}
+    skipped = []
+    for key, value in state.items():
+        if key.startswith("head."):
+            skipped.append(key)
+            continue
+        if key in current and tuple(current[key].shape) == tuple(value.shape):
+            filtered[key] = value
+        else:
+            skipped.append(key)
+    missing, unexpected = model.load_state_dict(filtered, strict=False)
+    print(
+        f"[INIT] loaded={len(filtered)} skipped={len(skipped)} missing_after_load={len(missing)} "
+        f"unexpected_after_load={len(unexpected)} path={ckpt_path}"
+    )
+    return {
+        "used": True,
+        "loaded_keys": len(filtered),
+        "skipped_keys": len(skipped),
+        "path": str(ckpt_path),
+    }
+
+
 def parse_args():
     parser = argparse.ArgumentParser("Train AGCN baseline for skeleton emotion recognition")
     parser.add_argument("--manifest-csv", type=str, default="experiments/pose/session5_skeleton_shared21/skeleton_manifest.csv")
@@ -440,6 +473,7 @@ def parse_args():
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--max-train-samples", type=int, default=0)
     parser.add_argument("--max-val-samples", type=int, default=0)
+    parser.add_argument("--init-checkpoint", type=str, default="", help="Optional warm-start checkpoint to initialize backbone weights")
     return parser.parse_args()
 
 
@@ -474,6 +508,7 @@ def main():
     model = AGCNEmotion(train_ds.in_channels, len(label2id), train_ds.num_joints, adjacency)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device)
+    init_info = maybe_load_init_checkpoint(model, args.init_checkpoint)
     criterion = nn.CrossEntropyLoss(
         weight=compute_class_weights(train_ds, len(label2id)).to(device),
         label_smoothing=args.label_smoothing,
@@ -528,6 +563,8 @@ def main():
                     "group_key": resolved_group_key,
                     "best_epoch": best_epoch,
                     "best_val_uar": best_uar,
+                    "init_checkpoint": init_info["path"],
+                    "init_loaded_keys": init_info["loaded_keys"],
                 },
                 out_dir / "best_model.pt",
             )

@@ -288,9 +288,11 @@ def build_manifest(
     target_fps: float,
     max_frames: int,
     max_samples: int,
+    bvh_dir_override: Optional[Path] = None,
+    info_csv_override: Optional[Path] = None,
 ) -> Path:
-    bvh_dir = raw_dir / "BVH"
-    info_csv = raw_dir / "file-info.csv"
+    bvh_dir = bvh_dir_override if bvh_dir_override is not None else raw_dir / "BVH"
+    info_csv = info_csv_override if info_csv_override is not None else raw_dir / "file-info.csv"
     if not bvh_dir.exists():
         raise RuntimeError(f"Missing BVH directory: {bvh_dir}")
     if not info_csv.exists():
@@ -423,6 +425,8 @@ def parse_args():
     parser.add_argument("--target-fps", type=float, default=15.0)
     parser.add_argument("--max-frames", type=int, default=256)
     parser.add_argument("--max-samples", type=int, default=-1)
+    parser.add_argument("--bvh-dir", type=str, default="", help="Override BVH root directory")
+    parser.add_argument("--info-csv", type=str, default="", help="Override metadata csv path")
     return parser.parse_args()
 
 
@@ -435,6 +439,8 @@ def main():
         target_fps=args.target_fps,
         max_frames=args.max_frames,
         max_samples=args.max_samples,
+        bvh_dir_override=Path(args.bvh_dir).expanduser().resolve() if args.bvh_dir else None,
+        info_csv_override=Path(args.info_csv).expanduser().resolve() if args.info_csv else None,
     )
 
 
