@@ -1,0 +1,9 @@
+﻿dataset,model,family,params,acc,f1,rtf,latency,memory_mb,valid_preds,total_samples,f1_per_class
+EmotionTalk,emotion2vec+ Large,emotion2vec+,164M,0.634602,0.558931,0.0092,0.042,625.797,1445,1560,"{'angry': 0.642405, 'happy': 0.40678, 'neutral': 0.729396, 'sad': 0.457143}"
+EmotionTalk,emotion2vec+ Base,emotion2vec+,94M,0.665468,0.556353,0.0118,0.0539,357.811,1390,1560,"{'angry': 0.677266, 'happy': 0.405634, 'neutral': 0.765464, 'sad': 0.377049}"
+EmotionTalk,SenseVoice Small,SenseVoice,234M,0.723891,0.522516,0.0259,0.1186,892.636,1398,1560,"{'angry': 0.570265, 'happy': 0.371134, 'neutral': 0.815331, 'sad': 0.333333}"
+EmotionTalk,Wav2Vec2-SUPERB-ER,Wav2Vec2,95M,0.299359,0.26333,0.0502,0.2303,360.754,1560,1560,"{'angry': 0.422953, 'happy': 0.144144, 'neutral': 0.164794, 'sad': 0.321429}"
+CSEMOTIONS,emotion2vec+ Large,emotion2vec+,164M,0.6704,0.6698,0.011,0.0989,625.797,361,361,"{'happy': 0.6344, 'neutral': 0.6758, 'sad': 0.6618, 'angry': 0.7072}"
+CSEMOTIONS,emotion2vec+ Base,emotion2vec+,94M,0.626,0.626,0.0105,0.094,357.811,361,361,"{'happy': 0.5763, 'neutral': 0.6228, 'sad': 0.6232, 'angry': 0.6816}"
+CSEMOTIONS,SenseVoice Small,SenseVoice,234M,0.507,0.5067,0.0188,0.1685,892.636,359,361,"{'happy': 0.3964, 'neutral': 0.4568, 'sad': 0.4954, 'angry': 0.6782}"
+CSEMOTIONS,Wav2Vec2-SUPERB-ER,Wav2Vec2,95M,0.4848,0.4553,0.0469,0.42,360.754,361,361,"{'happy': 0.3168, 'neutral': 0.52, 'sad': 0.34, 'angry': 0.6444}"

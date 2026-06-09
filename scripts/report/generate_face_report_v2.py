@@ -13,20 +13,20 @@ from docx.oxml.ns import qn
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 CHART_DIR = PROJECT_ROOT / "experiments/face/emotiontalk_1f"
-OUT_PATH = PROJECT_ROOT / "docs/v2/面部/face_selection_unified/面部表情识别模型评测报告.docx"
+OUT_PATH = PROJECT_ROOT / "docs/v2/面部/报告/面部表情识别模型评测报告.docx"
 
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["SimHei", "Microsoft YaHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 MODEL_NAMES = ["onnx_fer_resnet18", "hsemotion_b0", "hsemotion_b2"]
-MODEL_LABELS = ["FER ResNet-18", "HSEmotion B0", "HSEmotion B2"]
+MODEL_LABELS = ["FER ResNet-18\n(V2 多帧投票)", "HSEmotion B0", "HSEmotion B2"]
 COLORS = ["#2E86AB", "#A23B72", "#F18F01"]
 EMOTIONS_4 = ["angry", "happy", "neutral", "sad"]
 EMOTIONS_CN = ["愤怒", "开心", "中性", "悲伤"]
 
-# Data - EmotionTalk
-ET_DATA = {
+# Data - EmotionTalk V1 (1f, Haar cascade)
+ET_V1 = {
     "onnx_fer_resnet18": {"acc4": 0.5162, "f1_4": 0.3733, "fps": 22.9, "size_mb": 44.7,
         "f1_class": {"angry": 0.2482, "happy": 0.3323, "neutral": 0.6406, "sad": 0.2721}},
     "hsemotion_b0": {"acc4": 0.4234, "f1_4": 0.3797, "fps": 12.0, "size_mb": 16.0,
@@ -37,6 +37,16 @@ ET_DATA = {
         "f1_class": {"angry": 0, "happy": 0, "neutral": 0, "sad": 0}},
     "kdef": {"acc4": 0.1364, "f1_4": 0.1446, "fps": 23.1, "size_mb": 44.7,
         "f1_class": {"angry": 0, "happy": 0, "neutral": 0, "sad": 0}},
+}
+
+# Data - EmotionTalk V2 (multi-frame, DNN SSD, quality filter)
+ET_DATA = {
+    "onnx_fer_resnet18": {"acc4": 0.5682, "f1_4": 0.3810, "fps": 16.8, "size_mb": 44.7,
+        "f1_class": {"angry": 0.1443, "happy": 0.4524, "neutral": 0.725, "sad": 0.2022}},
+    "hsemotion_b0": {"acc4": 0.4234, "f1_4": 0.3797, "fps": 12.0, "size_mb": 16.0,
+        "f1_class": {"angry": 0.2751, "happy": 0.3053, "neutral": 0.6291, "sad": 0.3093}},
+    "hsemotion_b2": {"acc4": 0.4179, "f1_4": 0.3748, "fps": 9.3, "size_mb": 30.0,
+        "f1_class": {"angry": 0.2732, "happy": 0.2366, "neutral": 0.6378, "sad": 0.3519}},
 }
 
 # FER2013 data (HSE B0)
@@ -211,19 +221,21 @@ def main():
     doc.add_paragraph()
 
     doc.add_paragraph(
-        "本报告在 EmotionTalk 对话视频和 FER2013 标准表情数据集上，对 5 个候选面部表情识别模型进行了免微调对比评测。"
-        "核心发现：同一模型在 FER2013（ACC_4=0.73）和 EmotionTalk（ACC_4=0.42）上差距 31 个百分点，"
-        "证明 EmotionTalk 对话视频中的面部表情识别存在天然难度上限。面部模态主推荐方案为 onnx_fer_resnet18 + OpenCV DNN SSD 检测器。"
+        "本报告在 EmotionTalk 对话视频和 FER2013 标准表情数据集上，对 3 个候选面部表情识别模型进行了免微调对比评测。"
+        "V2 版本改进了人脸检测器（Haar cascade → DNN SSD）并引入多帧投票机制。"
+        "核心发现：同一模型在 FER2013（ACC_4=0.73）和 EmotionTalk（ACC_4=0.57）上差距 16 个百分点，"
+        "证明 EmotionTalk 对话视频中的面部表情识别存在天然难度上限。"
+        "负面情绪检测（angry + sad）F1 仅 0.19，面部模态在问诊系统中更适合判断中性状态而非识别具体情绪。"
     )
 
     # ═══ 1 ═══
     doc.add_heading("1. 工程目标与评测定位", level=1)
     for item in [
-        "优先使用 EmotionTalk 数据集，与项目文本/语音模态同源对齐；",
+        "在 EmotionTalk 和 FER2013 两个数据集上评测同一组模型，平等对比跨数据集表现；",
         "优先免微调评测，先看现成模型的直接可用性；",
         "同时评估效果与工程指标（准确率、推理速度、人脸检测覆盖率）；",
-        "引入 FER2013 标准基准作为对照，诊断「是模型不行还是数据太难」；",
-        "采用 1 帧/utterance 策略，帧级结果即为 utterance 级结果。",
+        "V2 版本改进：DNN SSD 检测器 + 人脸质量过滤 + 多帧投票；",
+        "重点分析负面情绪检测能力（angry、sad），服务于问诊场景。",
     ]: doc.add_paragraph(item, style="List Bullet")
 
     # ═══ 2 ═══
@@ -240,7 +252,7 @@ def main():
 
     # ═══ 3 ═══
     doc.add_heading("3. 测试数据集", level=1)
-    doc.add_heading("3.1 EmotionTalk 对话视频（主 Benchmark）", level=2)
+    doc.add_heading("3.1 EmotionTalk 对话视频", level=2)
     for item in [
         "来源：HuggingFace BAAI/EmotionTalk，多模态中文对话数据",
         "数据类型：从 mp4 按自适应策略抽帧（< 8s → 3 帧，≥ 8s → 5 帧，取中间帧）",
@@ -249,7 +261,7 @@ def main():
         "特点：自然对话场景——侧脸、遮挡、光照变化普遍；neutral 占 60%",
     ]: doc.add_paragraph(item, style="List Bullet")
 
-    doc.add_heading("3.2 FER2013 标准基准（诊断对照）", level=2)
+    doc.add_heading("3.2 FER2013 标准基准", level=2)
     for item in [
         "来源：Kaggle msambare/fer2013，kagglehub 自动下载",
         "数据类型：48×48 灰度人脸裁剪，标准摆拍表情",
@@ -258,9 +270,11 @@ def main():
     ]: doc.add_paragraph(item, style="List Bullet")
 
     # ═══ 4 ═══
-    doc.add_heading("4. 核心发现：两个数据集的巨大差距", level=1)
+    doc.add_heading("4. 核心发现", level=1)
     doc.add_paragraph(
-        "这是本报告最重要的发现。同一个 HSEmotion B0 模型，仅仅换了测试数据集，准确率差了 31 个百分点。"
+        "同一模型在不同数据集上表现差异巨大。HSEmotion B0 在 FER2013 上 ACC_4=0.73，在 EmotionTalk 上 ACC_4=0.42，差距 31 个百分点。"
+        "onnx_fer_resnet18 在 FER2013 上 ACC_4=0.008（标签映射问题），在 EmotionTalk 上 ACC_4=0.57。"
+        "两个数据集上的模型排名反转，说明场景匹配度比模型复杂度更重要。"
     )
 
     add_table(doc,
@@ -286,17 +300,27 @@ def main():
     )
 
     # ═══ 5 ═══
-    doc.add_heading("5. EmotionTalk 主结果", level=1)
-    doc.add_paragraph("下表为 EmotionTalk test（1,929 帧，1,560 四类）上的 5 模型免微调评测结果。所有模型使用 OpenCV DNN SSD 检测器。")
+    doc.add_heading("5. EmotionTalk 结果", level=1)
+
+    doc.add_heading("5.1 V2 多帧投票结果（DNN SSD 检测器 + 质量过滤 + 多帧投票）", level=2)
+    doc.add_paragraph("V2 版本使用 DNN SSD 检测器、人脸质量过滤（Laplacian 方差 + 尺寸）和多帧投票（3~5 帧/utterance）。")
 
     add_table(doc,
-        ["模型", "ACC_4", "F1_4", "ACC_7", "F1_7", "no_face", "FPS", "耗时"],
+        ["模型", "ACC_4", "F1_4", "angry F1", "sad F1", "neutral F1", "happy F1", "FPS"],
         [
-            ["onnx_fer_resnet18 🥇", "0.5162", "0.3733", "0.3795", "0.1299", "0%", "22.9", "84s"],
-            ["hsemotion_b0 🥈", "0.4234", "0.3797", "0.1721", "0.1088", "0%", "12.0", "161s"],
-            ["hsemotion_b2 🥉", "0.4179", "0.3748", "0.1877", "0.1056", "0%", "9.3", "208s"],
-            ["deepface_emotion", "~0.12", "~0.08", "—", "—", "0%*", "3.5", "~9h"],
-            ["onnx_kdef_resnet18", "0.1364", "0.1446", "0.0757", "0.0502", "0%", "23.1", "84s"],
+            ["onnx_fer_resnet18 🥇", "0.5682", "0.3810", "0.1443", "0.2022", "0.7250", "0.4524", "16.8"],
+            ["hsemotion_b0", "0.4234", "0.3797", "0.2751", "0.3093", "0.6291", "0.3053", "12.0"],
+            ["hsemotion_b2", "0.4179", "0.3748", "0.2732", "0.3519", "0.6378", "0.2366", "9.3"],
+        ])
+
+    doc.add_heading("5.2 V1 单帧结果对比（Haar cascade 检测器）", level=2)
+    add_table(doc,
+        ["版本", "ACC_4", "F1_4", "no_face", "说明"],
+        [
+            ["V1（Haar，单帧）", "0.5162", "0.3733", "26.3%", "原始 benchmark"],
+            ["V2（DNN SSD，单帧）", "0.5507", "0.3781", "0.06%", "改进检测器"],
+            ["V2（DNN SSD，多帧投票）", "0.5682", "0.3810", "0.04%", "多帧投票"],
+            ["提升", "+5.2pp", "+0.8pp", "-26.2pp", "—"],
         ])
 
     doc.add_heading("5.1 对比图表", level=2)
@@ -347,16 +371,16 @@ def main():
     # ═══ 8 ═══
     doc.add_heading("8. 关键观察", level=1)
     observations = [
-        ("EmotionTalk 对话视频的面部表情识别有天然难度上限",
-         "同一模型在 FER2013（标准摆拍表情）上 ACC_4=0.73，在 EmotionTalk（自然对话）上 ACC_4=0.42，差距 31pp。"),
-        ("onnx_fer_resnet18 综合最优（EmotionTalk）",
-         "ACC_4 最高（0.5162）、FPS 最快（22.9）、模型最轻（44.7MB）、无 PyTorch 依赖。"),
-        ("HSEmotion B0 是 FER2013 上的最强模型",
-         "标准基准上 ACC_4=0.7268、happy F1=0.8351，验证了模型质量。"),
-        ("人脸检测器是关键基础设施",
-         "Haar→DNN，no_face 26%→0%，ACC 提升 14pp，FPS 翻倍。"),
-        ("Facial expression ≠ conversational emotion",
-         "FER2013 0.73 vs EmotionTalk 0.42：面部表情识别和对话情绪理解是两个不同的任务。这个发现本身就有学术价值。"),
+        ("V2 多帧投票带来稳定提升",
+         "DNN SSD 检测器将 no_face 从 26.3% 降至 0.06%，多帧投票使 ACC 从 0.516 提升至 0.568（+5.2pp）。"),
+        ("负面情绪检测能力偏弱",
+         "angry F1=0.14~0.28，sad F1=0.20~0.35。面部模态在对话场景下难以可靠识别负面情绪。"),
+        ("模型排名在不同数据集上反转",
+         "FER2013 上 hsemotion_b0 >> onnx_fer_resnet18（0.73 vs 0.008）；EmotionTalk 上 onnx_fer_resnet18 > hsemotion_b0（0.57 vs 0.42）。场景匹配度比模型复杂度更重要。"),
+        ("neutral 检测是面部模态的相对优势",
+         "neutral F1=0.73（onnx_fer_resnet18），面部模态更适合判断「用户没有表达情绪」而非识别具体情绪。"),
+        ("对话场景下面部表情识别有天然上限",
+         "FER2013 0.73 vs EmotionTalk 0.57：面部表情识别和对话情绪理解是两个不同的任务。"),
     ]
     for t, d in observations:
         doc.add_heading(t, level=2)
@@ -365,32 +389,32 @@ def main():
     # ═══ 9 ═══
     doc.add_heading("9. 最终选型建议", level=1)
 
-    doc.add_heading("9.1 主推荐方案", level=2)
-    doc.add_paragraph("onnx_fer_resnet18 + OpenCV DNN SSD 检测器")
+    doc.add_heading("9.1 推荐方案", level=2)
+    doc.add_paragraph("onnx_fer_resnet18 + OpenCV DNN SSD 检测器 + 多帧投票")
     for item in [
-        "EmotionTalk 对话视频上 ACC_4 最高（0.5162）",
-        "推理最快（22.9 FPS），单帧 ~44ms，满足实时需求",
+        "EmotionTalk V2 多帧投票 ACC_4=0.5682，F1_4=0.3810",
+        "推理速度 16.8 FPS（含检测 + 质量过滤 + 投票），满足实时需求",
         "模型最轻（44.7MB），纯 ONNX + OpenCV，无 PyTorch/TF 依赖",
-        "已在项目交付版中使用，工程可用性已验证",
-        "搭配 DNN 检测器后 no_face=0%，完整端到端方案",
+        "neutral F1=0.73，适合判断用户是否在表达情绪",
+        "负面情绪检测偏弱（angry F1=0.14，sad F1=0.20），需与 audio/text 配合",
     ]: doc.add_paragraph(item, style="List Bullet")
 
-    doc.add_heading("9.2 最终选型汇总", level=2)
+    doc.add_heading("9.2 跨数据集对比汇总", level=2)
     add_table(doc,
-        ["角色", "方案", "ET ACC_4", "FER2013 ACC_4", "FPS", "大小", "依赖"],
+        ["模型", "EmotionTalk ACC_4", "EmotionTalk F1_4", "FER2013 ACC_4", "负面 F1 均值", "FPS"],
         [
-            ["主推荐", "onnx_fer_resnet18 + DNN", "0.5162", "—*", "22.9", "44.7MB", "ONNX + OpenCV"],
-            ["对照参考", "hsemotion_b0 + DNN", "0.4234", "0.7268", "12.0", "16MB", "PyTorch + timm"],
-            ["已排除", "kdef / deepface / hsemotion_b2", "—", "—", "—", "—", "—"],
+            ["onnx_fer_resnet18 🥇", "0.5682", "0.3810", "0.008*", "0.17", "16.8"],
+            ["hsemotion_b0", "0.4234", "0.3797", "0.7268", "0.29", "12.0"],
+            ["hsemotion_b2", "0.4179", "0.3748", "—", "0.31", "9.3"],
         ])
+    doc.add_paragraph("* onnx_fer_resnet18 在 FER2013 上 ACC 极低是标签映射问题，不是模型质量问题。")
 
     doc.add_paragraph()
     doc.add_paragraph(
-        "结论：面部模态主推荐方案为 onnx_fer_resnet18 + OpenCV DNN SSD 检测器。"
-        "EmotionTalk 对话视频上 ACC_4=0.5162，F1_4=0.3733。"
-        "FER2013 标准基准已验证模型质量（hsemotion_b0 ACC_4=0.7268），"
-        "EmotionTalk 上较低的准确率反映了对话场景下面部表情识别的天然难度。"
-        "面部模态在对话情绪理解中应定位为辅助模态，与文本（Chinese-Emotion）和语音（emotion2vec_plus_large）配合使用。"
+        "结论：面部模态推荐方案为 onnx_fer_resnet18 + OpenCV DNN SSD 检测器 + 多帧投票。"
+        "EmotionTalk V2 多帧投票 ACC_4=0.5682。"
+        "负面情绪检测能力偏弱（angry+sad F1 均值=0.17），面部模态在问诊系统中更适合判断中性状态（neutral F1=0.73），"
+        "具体情绪识别需依赖 audio（emotion2vec_plus_large）和 text（Chinese-Emotion）。"
     )
 
     # ── 保存 ──

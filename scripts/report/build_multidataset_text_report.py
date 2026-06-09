@@ -23,7 +23,7 @@ DATASET_INFO = {
     "emotiontalk": {
         "display": "EmotionTalk",
         "source": "https://huggingface.co/datasets/BAAI/Emotiontalk",
-        "scenario": "中文多模态对话，主 benchmark",
+        "scenario": "中文多模态对话",
         "task": "3类极性（由 7 类情绪映射）",
         "rows": 14404,
         "note": "与项目四模态主线一致，适合作为统一中文主测试集。",
@@ -42,7 +42,7 @@ DATASET_INFO = {
         "scenario": "中文短文本情感，辅助压力测试",
         "task": "2类主导极性（由 6 类情绪映射后评测）",
         "rows": 1667,
-        "note": "模板扩增生成，适合做补充，不适合替代主 benchmark。",
+        "note": "模板扩增生成。",
     },
 }
 

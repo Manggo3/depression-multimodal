@@ -26,14 +26,14 @@
 3. **效果 + 工程指标并重**：不仅比较准确率，也比较推理速度、显存占用
 4. **标签统一**：跨模型、跨数据集的标签空间需要统一映射
 
-### 各模态主 Benchmark
+### 各模态评测数据集
 
-| 模态 | 主 Benchmark | 补充 Benchmark | 标签空间 |
-|---|---|---|---|
-| text | EmotionTalk text | Johnson Dialogue + TIX007 | 3 类情感极性 |
-| audio | EmotionTalk audio | CSEMOTIONS | 4 类情绪 |
-| face | EmotionTalk video frames | FER2013 | 7 类 + 4 类 |
-| pose | IEMOCAP Session5 | Kinematic Actors Emotions | 4 类情绪 |
+| 模态 | 评测数据集 | 标签空间 |
+|---|---|---|
+| text | EmotionTalk text、Johnson Dialogue、TIX007 | 3 类情感极性 |
+| audio | EmotionTalk audio、CSEMOTIONS | 4 类情绪 |
+| face | EmotionTalk video frames、FER2013（待补 RAF-DB） | 7 类 + 4 类 |
+| pose | IEMOCAP Session5、Kinematic Actors Emotions | 4 类情绪 |
 
 ## 当前选型结论（v1 → v2 方向）
 
@@ -62,6 +62,30 @@
 - 阶段一（基线）：已完成，ST-GCN 为最强单模型
 - 阶段二（backbone 升级）：AGCN 暂时主推荐（5 seed 均值 + 稳定性）
 - 阶段三（BEAT 迁移）：dry-run 已完成，待真实 BEAT 数据
+
+## 负面情绪检测能力分析
+
+对抑郁症问诊系统而言，**检测 neutral 不是重点** — 系统默认用户是中性状态，真正需要检测的是**负面情绪**（sad, angry, fear, disgust）。
+
+各模态最优模型在负面情绪上的 F1：
+
+| 模态 | 最优模型 | 负面情绪 F1 | 关键发现 |
+|---|---|---|---|
+| **audio** | emotion2vec_plus_large | **0.55**（angry=0.64, sad=0.46） | 负面情绪检测最强 |
+| **text** | Chinese-Emotion | **0.50**（negative 类） | 对话情绪专家，负面检测稳定 |
+| **pose** | AGCN | **0.36**（ang=0.19, sad=0.53） | sad 检测强，angry 检测弱 |
+| **face** | onnx_fer_resnet18 | **0.11**（angry=0.09, sad=0.13） | 对话场景下表情模糊，负面检测几乎失效 |
+
+**核心结论**：
+1. **audio 是负面情绪检测最可靠的模态**（F1=0.55），适合作为问诊系统的主要情绪信号
+2. **text 次之**（F1=0.50），且 Chinese-Emotion 的对话场景匹配度最高
+3. **pose 在 sad 检测上有独特价值**（F1=0.53），可作为补充信号
+4. **face 在自然对话中几乎无法检测负面情绪**（F1=0.11），但 neutral 检测尚可（F1=0.43）
+
+**对多模态融合的启示**：
+- audio + text 应作为核心情绪信号
+- pose 的 sad 检测能力可补充 audio/text 的不足
+- face 的价值可能在于 neutral 检测（判断"用户没有表达情绪"），而非负面情绪识别
 
 ## 项目与 depression-system 的关系
 

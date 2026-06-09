@@ -2,8 +2,8 @@
 
 ## 当前口径
 
-- 主 benchmark：`IEMOCAP Session5`
-- 补充 benchmark：`Kinematic Actors Emotions`
+- 评测数据集：`IEMOCAP Session5`、`Kinematic Actors Emotions`
+- 
 - 当前正式比较 backbone：`BiLSTM`、`ST-GCN`、`2s-AGCN / AAGCN`、`CTR-GCN`
 - 阶段三定位：`BEAT warm-start`，不与当前主表混排
 
@@ -11,7 +11,7 @@
 
 - `Kinematic` 上当前仍是 `ST-GCN` 最强，说明在干净、理想化骨架数据上，现有主基线并没有被新 backbone 稳定超过。
 - `Session5` 上如果只看单次最好分，`CTR-GCN` 更容易冲高；但进入 `5 seed` 后，`AGCN` 的平均 `F1 / UAR` 更高，而且波动更小。
-- 按“主 benchmark 优先 + 均值 + 稳定性”选型，当前姿态模态的暂时主推荐候选是 `AGCN`，而 `ST-GCN` 仍保留为工程连续性最好的稳定基线。
+- 按均值 + 稳定性选型，当前姿态模态的暂时主推荐候选是 `AGCN`，而 `ST-GCN` 仍保留为工程连续性最好的稳定基线。
 
 ## Session5 repeated-seed（5 seed）
 

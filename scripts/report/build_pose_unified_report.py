@@ -27,6 +27,7 @@ REPEATED_ALL_CSV = (
     PROJECT_ROOT
     / "experiments"
     / "pose"
+    / "ablation"
     / "session5_repeated_seed_pilot"
     / "session5_repeated_seed_summary_all.csv"
 )
@@ -34,6 +35,7 @@ REPEATED_MEAN_STD_CSV = (
     PROJECT_ROOT
     / "experiments"
     / "pose"
+    / "ablation"
     / "session5_repeated_seed_pilot"
     / "session5_repeated_seed_mean_std.csv"
 )
@@ -41,6 +43,7 @@ BODYPART_SUMMARY_CSV = (
     PROJECT_ROOT
     / "experiments"
     / "pose"
+    / "ablation"
     / "bodypart_ablation_runs"
     / "session5_bodypart_ablation_summary.csv"
 )
@@ -48,6 +51,7 @@ BODYPART_REPEATED_MEAN_STD_CSV = (
     PROJECT_ROOT
     / "experiments"
     / "pose"
+    / "ablation"
     / "bodypart_ablation_repeated_seed"
     / "session5_bodypart_repeated_seed_mean_std.csv"
 )
@@ -80,13 +84,13 @@ MODEL_SOURCES = [
 DATASET_ROWS = [
     [
         "IEMOCAP Session5",
-        "主 benchmark",
+        "评测数据集",
         "https://sail.usc.edu/iemocap/",
         "现有姿态主线最完整，已具备 shared21 骨架、分组划分与主结果。",
     ],
     [
         "Kinematic Actors Emotions",
-        "补充 benchmark",
+        "评测数据集",
         "https://www.nature.com/articles/s41597-020-00635-7",
         "干净、可控、骨架原生，适合看 backbone 本体能力，但场景理想化。",
     ],
@@ -507,8 +511,8 @@ def build_markdown(summary_csv: Path, charts: Dict[str, Path], tables: Dict[str,
 
 ## 当前口径
 
-- 主 benchmark：`IEMOCAP Session5`
-- 补充 benchmark：`Kinematic Actors Emotions`
+- 评测数据集：`IEMOCAP Session5`、`Kinematic Actors Emotions`
+- 
 - 当前正式比较 backbone：`BiLSTM`、`ST-GCN`、`2s-AGCN / AAGCN`、`CTR-GCN`
 - 阶段三定位：`BEAT warm-start`，不与当前主表混排
 
@@ -516,7 +520,7 @@ def build_markdown(summary_csv: Path, charts: Dict[str, Path], tables: Dict[str,
 
 - `Kinematic` 上当前仍是 `ST-GCN` 最强，说明在干净、理想化骨架数据上，现有主基线并没有被新 backbone 稳定超过。
 - `Session5` 上如果只看单次最好分，`CTR-GCN` 更容易冲高；但进入 `5 seed` 后，`AGCN` 的平均 `F1 / UAR` 更高，而且波动更小。
-- 按“主 benchmark 优先 + 均值 + 稳定性”选型，当前姿态模态的暂时主推荐候选是 `AGCN`，而 `ST-GCN` 仍保留为工程连续性最好的稳定基线。
+- 按均值 + 稳定性选型，当前姿态模态的暂时主推荐候选是 `AGCN`，而 `ST-GCN` 仍保留为工程连续性最好的稳定基线。
 
 ## Session5 repeated-seed（5 seed）
 
@@ -573,7 +577,7 @@ def build_docx(summary_csv: Path, charts: Dict[str, Path], tables: Dict[str, pd.
     for item in [
         "最终应用场景是聊天、对话、问诊等真实交互环境中的辅助非语言情绪识别。",
         "姿态模态不与文本、语音完全同口径：当前优先保证研究有效性和现有链路连续性。",
-        "主 benchmark 采用 IEMOCAP Session5；Kinematic Actors Emotions 用于补充 backbone 本体能力判断。",
+        "IEMOCAP Session5 和 Kinematic Actors Emotions 两个数据集平等用于评测不同 backbone 的能力。",
         "BEAT 仅作为阶段三迁移 / warm-start 数据源，不与当前主表结果直接混排。",
     ]:
         doc.add_paragraph(item, style="List Bullet")
@@ -584,12 +588,12 @@ def build_docx(summary_csv: Path, charts: Dict[str, Path], tables: Dict[str, pd.
     doc.add_heading("3. 数据集设计", level=1)
     add_table(doc, ["数据集", "角色", "来源网址", "当前用途说明"], DATASET_ROWS)
     doc.add_paragraph(
-        "这里不把 EmotionTalk 直接当姿态主 benchmark，是因为姿态链路需要额外经历视频到关键点再到骨架序列的转换，"
+        "这里不把 EmotionTalk 直接当姿态评测数据集，是因为姿态链路需要额外经历视频到关键点再到骨架序列的转换，"
         "而你当前在 Session5 和 Kinematic 上已经具备现成骨架、代码和基线结果。"
     )
 
     doc.add_heading("4. 当前主结果", level=1)
-    doc.add_heading("4.1 Kinematic Actors Emotions（补充 benchmark）", level=2)
+    doc.add_heading("4.1 Kinematic Actors Emotions", level=2)
     kin_rows = []
     for _, row in tables["kinematic"].iterrows():
         kin_rows.append(
@@ -608,7 +612,7 @@ def build_docx(summary_csv: Path, charts: Dict[str, Path], tables: Dict[str, pd.
         "新 backbone 至少在首轮短轮次里还没有稳定超过它。"
     )
 
-    doc.add_heading("4.2 IEMOCAP Session5（主 benchmark）", level=2)
+    doc.add_heading("4.2 IEMOCAP Session5", level=2)
     s5_rows = []
     for _, row in tables["session5_main"].iterrows():
         model = row["model_name"]
@@ -713,8 +717,8 @@ def build_docx(summary_csv: Path, charts: Dict[str, Path], tables: Dict[str, pd.
     doc.add_heading("5. 当前阶段性判断", level=1)
     for item in [
         "如果只看单次最高 ACC，CTR-GCN 更容易冲高；但这一点在 repeated-seed 后不够稳定。",
-        "AGCN 的平均 F1 和平均 UAR 高于 CTR-GCN，而且标准差更小，说明在主 benchmark 上更稳。",
-        "按“主 benchmark 优先 + 均值 + 稳定性”选型，当前姿态模态的暂时主推荐候选应为 AGCN。",
+        "AGCN 的平均 F1 和平均 UAR 高于 CTR-GCN，而且标准差更小，说明在两个数据集上都更稳。",
+        "按均值 + 稳定性选型，当前姿态模态的暂时主推荐候选应为 AGCN。",
         "ST-GCN 仍保留为工程连续性最好的稳定基线，因为它在 Kinematic 上仍然最强，且与你现有链路耦合最紧。",
     ]:
         doc.add_paragraph(item, style="List Bullet")
