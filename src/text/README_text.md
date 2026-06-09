@@ -1,95 +1,75 @@
-# Text Module
+# Text 模块说明
 
-## Goal
-- Run Chinese text emotion inference.
-- Fine-tune a text classifier on emotion datasets.
-- Reuse the same training chain on project text such as `IEMOCAP Session5`.
+## 目标
 
-## Main Scripts
-- Inference: `src/text/text.py`
-- Benchmark: `src/text/benchmark_text_model.py`
-- Fine-tune: `src/text/train_text_classifier.py`
-- Evaluate: `src/text/eval_text_classifier.py`
+中文文本情绪/情感分类，为多模态系统提供文本模态情绪识别能力。
 
-## Input Format
-Use `.csv` or `.jsonl` with at least these fields:
+## 关键脚本
 
-```text
-text,label
-我今天有点焦虑,sad
-我现在很生气,ang
-```
+| 脚本 | 说明 |
+|---|---|
+| `text.py` | 单条文本推理 |
+| `benchmark_text_model.py` | 多模型基准测试 |
+| `train_text_classifier.py` | 微调训练 |
+| `eval_text_classifier.py` | 评估 |
 
-Defaults:
-- text column: `text`
-- label column: `label`
+## 候选模型
 
-## Built-in Label Mapping
-The training and evaluation scripts support `--label-scheme iemocap4`.
+| 模型 | 来源 | 显存 | 说明 |
+|---|---|---|---|
+| `Johnson8187/Chinese-Emotion` | HuggingFace | 2,136 MB | **主推荐**，对话情绪专家 |
+| `IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment` | HuggingFace | 390 MB | 轻量备选 |
+| `IDEA-CCNL/Erlangshen-Roberta-330M-Sentiment` | HuggingFace | 1,242 MB | 通用场景最优 |
+| `uer/roberta-base-finetuned-jd-binary-chinese` | HuggingFace | 390 MB | 电商二分类 |
+| `uer/roberta-base-finetuned-dianping-chinese` | HuggingFace | 390 MB | 点评二分类 |
+| `uer/roberta-base-finetuned-jd-full-chinese` | HuggingFace | 390 MB | 电商五星评分 |
+| `WJL110/emotion-classifier` | HuggingFace | 390 MB | 中文三分类情绪 |
 
-This built-in mapping keeps:
-- `ang -> ang`
-- `hap -> hap`
-- `exc -> hap`
-- `neu -> neu`
-- `sad -> sad`
-- `fru -> ang`
-
-This built-in mapping drops:
-- `fea`
-- `sur`
-- `dis`
-- `oth`
-- `xxx`
-
-## Common Commands
-### 1. Inference
+## 常用命令
 
 ```bash
-python src/text/text.py --text "我今天有点焦虑"
-python src/text/text.py --realtime
+# 单条推理
+python src/text/text.py --text "我今天很难过"
+
+# 基准测试
+python src/text/benchmark_text_model.py \
+  --manifest-csv datasets/emotiontalk/manifests/text_emotiontalk_3class_test.csv \
+  --out-dir experiments/text/emotiontalk_3class_benchmark_test
+
+# 微调训练
+python src/text/train_text_classifier.py \
+  --manifest-csv datasets/emotiontalk/manifests/text_emotiontalk_3class_train.csv \
+  --model-id IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment \
+  --out-dir experiments/text/finetuned_erlangshen_110m
 ```
 
-### 2. Benchmark existing text models
+## 标签方案
 
-```bash
-python src/text/benchmark_text_model.py --data datasets/iemocap/manifests/text_session5.csv --text-col text --label-col label --out-dir experiments/text/benchmark_session5
-```
+主表统一为 3 类情感极性：`positive` / `neutral` / `negative`
 
-### 3. Fine-tune on one file with automatic split
+不同模型的原生标签通过 `map_model_label()` 函数统一映射。
 
-```bash
-python src/text/train_text_classifier.py --data-path datasets/iemocap/manifests/text_session5.csv --text-col text --label-col label --label-scheme iemocap4 --model-id IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment --out-dir experiments/text/session5_erlangshen_ft --epochs 4 --batch-size 16 --lr 2e-5 --val-ratio 0.2 --use-class-weights
-```
+## 当前结果
 
-### 4. Fine-tune on explicit train and val files
+### 三数据集汇总
 
-```bash
-python src/text/train_text_classifier.py --train-path path/to/train.csv --val-path path/to/val.csv --text-col text --label-col label --model-id IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment --out-dir experiments/text/custom_emotion_ft --epochs 4 --batch-size 16 --lr 2e-5
-```
+| 模型 | EmotionTalk ACC | Johnson ACC | TIX ACC | EmotionTalk F1 | 显存(MB) |
+|---|---|---|---|---|---|
+| **Chinese-Emotion** | **0.5879** | **0.9798** | 0.7234 | **0.5375** | 2,136 |
+| Erlangshen-330M | 0.3159 | 0.6452 | **0.8620** | 0.2833 | 1,242 |
+| Erlangshen-110M | 0.3179 | 0.6345 | 0.7888 | 0.2819 | 390 |
+| UER Dianping | 0.2964 | 0.6415 | 0.8110 | 0.2508 | 390 |
 
-### 5. Evaluate a fine-tuned checkpoint
+### 选型结论
 
-```bash
-python src/text/eval_text_classifier.py --data-path datasets/iemocap/manifests/text_session5.csv --text-col text --label-col label --label-scheme iemocap4 --checkpoint experiments/text/session5_erlangshen_ft/best_model --out-dir experiments/text/session5_erlangshen_ft/eval
-```
+| 角色 | 模型 | 理由 |
+|---|---|---|
+| 主推荐 | Chinese-Emotion | 对话情绪专家，EmotionTalk + Johnson 双数据集最优 |
+| 轻量备选 | Erlangshen-110M | 390MB，0.04s/条，三数据集稳定 |
+| 通用场景 | Erlangshen-330M | TIX007 通用情感最优 |
 
-## Outputs
-Fine-tuning saves:
-- `best_model/`
-- `history.csv`
-- `best_metrics.json`
-- `label_mapping.json`
-- `train_rows.csv`
-- `val_rows.csv`
+## 输出位置
 
-Evaluation saves:
-- `metrics.csv`
-- `predictions.csv`
-- `confusion_matrix.csv`
-
-## Recommended Next Step
-Start with `IEMOCAP Session5` text first, because the manifest already exists:
-- `datasets/iemocap/manifests/text_session5.csv`
-
-After the pipeline is stable, reuse the same script on Chinese emotion datasets and then mix in your project text for a final domain-adapted model.
+- `experiments/text/{experiment}/`
+  - `text_benchmark_summary.csv`
+  - `text_benchmark_details.json`

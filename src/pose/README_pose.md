@@ -1,79 +1,87 @@
 # Pose 模块说明
 
-## 1. 目标
+## 目标
 
 - 提取人体姿态关键点（MediaPipe Pose）
-- 基于骨骼序列做情绪识别（BiLSTM / ST-GCN / 融合）
+- 基于骨骼序列做情绪识别（BiLSTM / ST-GCN / AGCN / CTR-GCN / 融合）
 
-## 2. 主要脚本
+## 主要脚本
 
-- 推理：`src/pose/infer/pose.py`
-- 基准测试：`src/pose/infer/benchmark_pose_model.py`
-- 序列提取：`src/pose/data/extract_sequence.py`
-- 训练（BiLSTM）：`src/pose/models/train_bilstm.py`
-- 训练（ST-GCN）：`src/pose/models/train_stgcn.py`
-- 评估（BiLSTM）：`src/pose/eval/eval_bilstm.py`
-- 评估（ST-GCN）：`src/pose/eval/eval_stgcn.py`
-- 结果汇总：`src/pose/tools/summarize_experiments.py`
+| 类别 | 脚本 | 说明 |
+|---|---|---|
+| 推理 | `infer/pose.py` | 单帧/序列推理 |
+| 基准测试 | `infer/benchmark_pose_model.py` | 提取器对比 |
+| 序列提取 | `data/extract_sequence.py` | 视频 → 骨骼序列 |
+| 训练 | `models/train_bilstm.py` | BiLSTM 训练 |
+| 训练 | `models/train_stgcn.py` | ST-GCN 训练 |
+| 训练 | `models/train_agcn.py` | 2s-AGCN 训练 |
+| 训练 | `models/train_ctrgcn.py` | CTR-GCN 训练 |
+| 评估 | `eval/eval_bilstm.py` | BiLSTM 评估 |
+| 评估 | `eval/eval_stgcn.py` | ST-GCN 评估 |
+| 评估 | `eval/eval_agcn.py` | AGCN 评估 |
+| 评估 | `eval/eval_ctrgcn.py` | CTR-GCN 评估 |
+| 融合推理 | `infer/pose_emotion_fusion.py` | BiLSTM + ST-GCN 融合 |
+| 汇总 | `tools/summarize_experiments.py` | 结果汇总 |
 
-## 3. 常用命令
+## 常用命令
 
-提取 `Session5` 骨骼：
-
-```bash
-python src/pose/data/extract_sequence.py --manifest-csv datasets/iemocap/manifests/video_session5.csv --out-dir experiments/pose/session5_skeleton --mode 4class --target-fps 15 --max-frames 256
-```
-
-转换 PhysioNet BVH 骨骼：
-
-```bash
-python scripts/kinematic_bvh_to_manifest.py --raw-dir datasets/kinematic_actors_emotions/raw --out-dir experiments/pose/kinematic_actors_skeleton --mode 4class --target-fps 15 --max-frames 256
-```
-
-训练 PhysioNet BVH 上的 `BiLSTM`：
+### 提取 Session5 骨骼
 
 ```bash
-python src/pose/models/train_bilstm.py --manifest-csv experiments/pose/kinematic_actors_skeleton/skeleton_manifest.csv --out-dir experiments/pose/kinematic_actors_bilstm --seq-len 96 --epochs 30 --batch-size 16 --group-key actor --val-ratio 0.2
+python src/pose/data/extract_sequence.py \
+  --manifest-csv datasets/iemocap/manifests/video_session5.csv \
+  --out-dir experiments/pose/data/session5_skeleton \
+  --mode 4class --target-fps 15 --max-frames 256
 ```
 
-训练 `Session5` 上的 `ST-GCN`：
+### 转换 BVH 骨骼
 
 ```bash
-python src/pose/models/train_stgcn.py --manifest-csv experiments/pose/session5_skeleton/skeleton_manifest_fixed.csv --out-dir experiments/pose/session5_emotion_stgcn_session5 --seq-len 96 --epochs 18 --batch-size 16 --lr 3e-4 --dropout 0.45 --weight-decay 5e-4 --label-smoothing 0.05 --val-ratio 0.2 --seed 42
+python scripts/data/kinematic_bvh_to_manifest.py \
+  --raw-dir datasets/kinematic_actors_emotions/raw \
+  --out-dir experiments/pose/data/kinematic_actors_skeleton \
+  --mode 4class --target-fps 15 --max-frames 256
 ```
 
-## 4. 输出位置
+### 训练 ST-GCN
 
-- 骨骼清单：`experiments/pose/*/skeleton_manifest.csv`
-- 训练日志：`experiments/pose/*/history.csv`
-- 最优模型：`experiments/pose/*/best_model.pt`
-- 评估结果：`experiments/pose/*/eval/`
+```bash
+python src/pose/models/train_stgcn.py \
+  --manifest-csv experiments/pose/data/session5_skeleton/skeleton_manifest.csv \
+  --out-dir experiments/pose/baseline/session5_emotion_stgcn_tuned \
+  --seq-len 96 --epochs 18 --batch-size 16 --lr 3e-4 --seed 42
+```
 
-## 5. 当前推荐模型
+### 训练 AGCN
 
-- 小骨骼数据集 `Kinematic Actors Emotions` 的当前最优方案：
-  `BiLSTM + ST-GCN` 无泄漏 `stacking`
-- 结果目录：`experiments/pose/stacking_clean_result`
-- 融合器权重：`experiments/pose/stacking_clean_result/stacking_model.pt`
-- 基模型目录：
-  `experiments/pose/stacking_base_bilstm`
-  `experiments/pose/stacking_base_stgcn`
-- 指标：`ACC 0.7791 / Macro-F1 0.7809 / UAR 0.7852`
+```bash
+python src/pose/models/train_agcn.py \
+  --manifest-csv experiments/pose/data/session5_skeleton_shared21/skeleton_manifest.csv \
+  --out-dir experiments/pose/backbone/session5_shared21_agcn \
+  --seq-len 96 --epochs 10 --batch-size 16 --seed 42
+```
 
-## 6. 已验证结论
+## 当前最优结果
 
-- 在 `Kinematic Actors Emotions` 上：
-  `ST-GCN` 是最强单模型，融合后还能继续提升，无泄漏 `stacking` 效果最好。
-- 在 `IEMOCAP Session5` 上：
-  `ST-GCN` 仍然优于 `BiLSTM`，但简单等权融合没有超过 `ST-GCN`。
-- 说明：
-  骨骼情绪识别对数据分布非常敏感，小数据集上的最优融合结论不能直接等价迁移到 `Session5`。
+### Kinematic Actors Emotions（补充 benchmark）
 
-## 7. Session5 说明
+| 模型 | ACC | Macro-F1 | UAR | 位置 |
+|---|---|---|---|---|
+| BiLSTM | 0.5280 | 0.4968 | 0.5284 | `experiments/pose/baseline/` |
+| ST-GCN | 0.5760 | 0.5768 | 0.5964 | `experiments/pose/baseline/` |
+| BiLSTM + ST-GCN stacking | 0.6047 | 0.6098 | 0.6048 | `experiments/pose/fusion/` |
 
-- `Session5` 原始骨骼清单中的 `seq_path` 指向旧目录，当前训练请使用：
-  `experiments/pose/session5_skeleton/skeleton_manifest_fixed.csv`
-- 本轮 `Session5` 对比结果目录：
-  `experiments/pose/session5_emotion_bilstm_session5`
-  `experiments/pose/session5_emotion_stgcn_session5`
-  `experiments/pose/session5_fusion_equal`
+### IEMOCAP Session5（主 benchmark，5 seed 均值）
+
+| 模型 | ACC | F1 | UAR | 位置 |
+|---|---|---|---|---|
+| BiLSTM | 0.2321 | 0.2351 | 0.4382 | `experiments/pose/baseline/` |
+| ST-GCN | 0.2768 | 0.2499 | 0.3840 | `experiments/pose/baseline/` |
+| AGCN（5 seed） | 0.4518 ± 0.0997 | 0.3737 ± 0.0764 | 0.4701 ± 0.0483 | `experiments/pose/backbone/` |
+| CTR-GCN（5 seed） | 0.4554 ± 0.1350 | 0.3559 ± 0.1172 | 0.4579 ± 0.1371 | `experiments/pose/backbone/` |
+
+## 骨架体系
+
+- **原始 33 点**：MediaPipe Pose 默认输出
+- **shared21**：统一关键点子集（21 点），解决训练骨架与部署骨架不一致问题
+- 消融实验子集：`upper_body`、`upper_body_no_hands`、`torso_arms`、`no_head`
