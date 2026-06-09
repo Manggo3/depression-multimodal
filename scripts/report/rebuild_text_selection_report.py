@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 import numpy as np
 from sklearn.metrics import classification_report
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # ── 模型配置 ──────────────────────────────────────────────
 MODEL_ORDER = [

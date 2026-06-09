@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Dict, List
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 POSE_ROOT = PROJECT_ROOT / "experiments" / "pose"
 REPORT_ROOT = PROJECT_ROOT / "reports" / "pose_selection_unified"
 DOCS_ROOT = PROJECT_ROOT / "docs"

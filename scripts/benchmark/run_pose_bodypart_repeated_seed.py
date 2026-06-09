@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import List
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 PYTHON = sys.executable
 
 

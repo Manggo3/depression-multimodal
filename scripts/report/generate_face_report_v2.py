@@ -11,9 +11,9 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 CHART_DIR = PROJECT_ROOT / "experiments/face/emotiontalk_1f"
-OUT_PATH = PROJECT_ROOT / "reports/face_selection_unified/面部表情识别模型评测报告.docx"
+OUT_PATH = PROJECT_ROOT / "docs/v2/面部/face_selection_unified/面部表情识别模型评测报告.docx"
 
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["SimHei", "Microsoft YaHei", "DejaVu Sans"]

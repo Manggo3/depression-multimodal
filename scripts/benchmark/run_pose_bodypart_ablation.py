@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Dict, List
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 PYTHON = sys.executable
 
 DATASET_CONFIGS = {

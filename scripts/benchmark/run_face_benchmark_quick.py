@@ -16,7 +16,7 @@ import numpy as np
 EMOTION_LABELS_7 = ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"]
 EVAL_LABELS_4 = {"angry", "happy", "neutral", "sad"}
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def normalize_label(raw: str) -> str:

@@ -52,7 +52,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--emotiontalk-csv", type=str, default="experiments/text/emotiontalk_3class_benchmark_val_test_summary.csv")
     parser.add_argument("--johnson-csv", type=str, default="experiments/text/johnson_dialogue_benchmark/text_benchmark_summary.csv")
     parser.add_argument("--tix-csv", type=str, default="experiments/text/tix_chinese_sentiment_benchmark_test/text_benchmark_summary.csv")
-    parser.add_argument("--out-dir", type=str, default="reports/text_selection_multidataset")
+    parser.add_argument("--out-dir", type=str, default="experiments/text/text_selection_multidataset")
     return parser.parse_args()
 
 

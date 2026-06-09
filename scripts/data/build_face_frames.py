@@ -25,7 +25,7 @@ from typing import Dict, List, Optional, Tuple
 
 import cv2
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 MASTER_CSV = PROJECT_ROOT / "datasets" / "emotiontalk" / "manifests" / "emotiontalk_audio_master.csv"
 OUT_FRAME_DIR = PROJECT_ROOT / "datasets" / "emotiontalk" / "extracted_frames"

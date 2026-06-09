@@ -41,7 +41,7 @@ CSEMOTIONS_LABELS = {"happy", "neutral", "sad", "angry", "fearful", "surprise", 
 # 固定随机种子以保证可复现
 RANDOM_SEED = 42
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 RAW_AUDIO_DIR = PROJECT_ROOT / "datasets" / "csemotions" / "raw" / "wav"
 OUT_DIR = PROJECT_ROOT / "datasets" / "csemotions" / "manifests"
 

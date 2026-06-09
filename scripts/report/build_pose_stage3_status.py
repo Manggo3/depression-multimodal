@@ -12,7 +12,7 @@ plt.rcParams["font.sans-serif"] = ["SimHei", "Microsoft YaHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 POSE_ROOT = PROJECT_ROOT / "experiments" / "pose"
 INPUT_CSV = POSE_ROOT / "warmstart_dryrun_comparison.csv"
 OUT_DIR = POSE_ROOT / "stage3_status"

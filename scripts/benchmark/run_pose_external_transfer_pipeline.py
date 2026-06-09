@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Dict
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 PYTHON = sys.executable
 READINESS_JSON = PROJECT_ROOT / "experiments" / "pose" / "stage3_status" / "external_transfer_readiness.json"
 TARGET_MANIFEST = PROJECT_ROOT / "experiments" / "pose" / "session5_skeleton_shared21" / "skeleton_manifest.csv"

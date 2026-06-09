@@ -118,7 +118,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--out-dir",
         type=str,
-        default="reports/text_selection_emotiontalk",
+        default="experiments/text/text_selection_emotiontalk",
     )
     return parser.parse_args()
 

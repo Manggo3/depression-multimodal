@@ -15,7 +15,7 @@ from typing import Dict, List
 
 import numpy as np
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # --- 数据集配置 ---
 DATASETS = OrderedDict({
