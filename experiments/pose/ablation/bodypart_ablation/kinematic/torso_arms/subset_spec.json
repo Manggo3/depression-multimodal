@@ -1,0 +1,45 @@
+{
+  "subset_name": "torso_arms",
+  "num_joints": 8,
+  "joint_names": [
+    "pelvis",
+    "spine",
+    "spine_upper",
+    "neck",
+    "left_shoulder",
+    "left_elbow",
+    "right_shoulder",
+    "right_elbow"
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      6,
+      7
+    ]
+  ],
+  "source_subset": "shared21"
+}

@@ -1,0 +1,2 @@
+﻿benchmark,model_name,role,model_dir,history_csv_exists,eval_metrics_exists,best_epoch_by_val_uar,best_val_acc_in_history,best_val_macro_f1_in_history,best_val_uar_in_history,eval_split,eval_num_samples,eval_acc,eval_macro_f1,eval_uar
+IEMOCAP Session5,AGCN,formal_benchmark,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_shared21_agcn_dialog,True,True,7,0.35714285714285715,0.30047101449275365,0.43350540806293014,val,224,0.357143,0.300471,0.433505

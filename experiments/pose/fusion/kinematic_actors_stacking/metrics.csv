@@ -1,0 +1,2 @@
+﻿num_samples,acc,macro_f1,uar,hidden_dim,dropout,lr
+125,0.824000,0.826588,0.826734,16,0.1000,0.010000

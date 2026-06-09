@@ -1,0 +1,6 @@
+﻿subset_name,pretty_name,best_epoch,val_acc,val_f1,val_uar,run_dir
+upper_body,Upper body,5,0.2589285714285714,0.2149990177569873,0.4852917076368404,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_upper_body
+torso_arms,Torso + arms,6,0.4776785714285714,0.3629252246469832,0.4242051786299574,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_torso_arms
+upper_body_no_hands,Upper no hands,5,0.2991071428571428,0.2597062175550548,0.4119960668633234,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_upper_body_no_hands
+shared21_full,Full shared21,2,0.2410714285714285,0.2185139730313597,0.3566453621763356,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_shared21_full
+no_head,No head,2,0.1741071428571428,0.1520069460752941,0.2920353982300885,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_no_head

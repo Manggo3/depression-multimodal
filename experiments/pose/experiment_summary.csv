@@ -1,0 +1,3 @@
+﻿model_name,model_dir,history_csv_exists,eval_metrics_exists,best_epoch_by_val_uar,best_val_acc_in_history,best_val_macro_f1_in_history,best_val_uar_in_history,eval_split,eval_num_samples,eval_acc,eval_macro_f1,eval_uar
+bilstm,D:\LQ\pythonProject\抑郁症项目\pose\output\session5_emotion_bilstm,True,True,19,0.2857142857142857,0.2255600233225498,0.44538675843985576,val,224,0.285714,0.225560,0.445387
+stgcn,D:\LQ\pythonProject\抑郁症项目\pose\output\session5_emotion_stgcn_tuned,True,True,10,0.33482142857142855,0.27857084261724185,0.47697476237299247,val,224,0.334821,0.278571,0.476975

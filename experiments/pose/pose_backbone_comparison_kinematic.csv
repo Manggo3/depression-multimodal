@@ -1,0 +1,5 @@
+﻿benchmark,model_name,role,model_dir,history_csv_exists,eval_metrics_exists,best_epoch_by_val_uar,best_val_acc_in_history,best_val_macro_f1_in_history,best_val_uar_in_history,eval_split,eval_num_samples,eval_acc,eval_macro_f1,eval_uar
+Kinematic Actors Emotions,BiLSTM,baseline,D:\LQ\pythonProject\抑郁症项目\experiments\pose\kinematic_actors_shared21_bilstm,True,True,8,0.528,0.4967611240666148,0.5283997252747252,val,125,0.528000,0.496761,0.528400
+Kinematic Actors Emotions,ST-GCN,baseline,D:\LQ\pythonProject\抑郁症项目\experiments\pose\kinematic_actors_shared21_stgcn,True,True,33,0.576,0.5768157293718416,0.5963942307692308,val,125,0.576000,0.576816,0.596394
+Kinematic Actors Emotions,AGCN,formal_benchmark,D:\LQ\pythonProject\抑郁症项目\experiments\pose\kinematic_actors_shared21_agcn,True,True,12,0.464,0.4227900399290151,0.46749656593406597,val,125,0.464000,0.422790,0.467497
+Kinematic Actors Emotions,CTR-GCN,formal_benchmark,D:\LQ\pythonProject\抑郁症项目\experiments\pose\kinematic_actors_shared21_ctrgcn,True,True,10,0.488,0.48817474042349934,0.5007726648351648,val,125,0.488000,0.488175,0.500773

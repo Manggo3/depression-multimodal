@@ -1,0 +1,2 @@
+﻿model,load_seconds,num_images,no_face,error,face_detection_rate,total_infer_seconds,avg_infer_seconds,fps,acc_7class,f1_7class,acc_4class,f1_4class
+deepface_emotion,9.7,3,0,0,1.0,1.4,0.4818,2.1,0.0,0.0,0.0,0.0

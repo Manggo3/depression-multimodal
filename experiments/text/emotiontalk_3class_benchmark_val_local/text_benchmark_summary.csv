@@ -1,0 +1,8 @@
+model_name,model_id,status,error,param_count,param_memory_mb,load_seconds,num_texts,total_infer_seconds,avg_infer_seconds_per_text,texts_per_second,accuracy,macro_f1,weighted_f1
+erlangshen_110m,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/IDEA-CCNL__Erlangshen-Roberta-110M-Sentiment,ok,,102269186,390.126,1.7571,1458,59.0494,0.0405,24.6912,0.351852,0.29451,0.232211
+erlangshen_330m,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/IDEA-CCNL__Erlangshen-Roberta-330M-Sentiment,ok,,325524482,1241.777,0.746,1458,200.1485,0.137276,7.2846,0.355281,0.302598,0.237801
+uer_jd_binary,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/uer__roberta-base-finetuned-jd-binary-chinese,ok,,102269186,390.126,0.3655,1458,56.1147,0.038487,25.9825,0.26749,0.244968,0.196707
+uer_dianping,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/uer__roberta-base-finetuned-dianping-chinese,ok,,102269186,390.126,0.3318,1458,56.0913,0.038471,25.9933,0.326475,0.258501,0.209331
+uer_jd_full,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/uer__roberta-base-finetuned-jd-full-chinese,ok,,102271493,390.135,0.352,1458,56.2097,0.038553,25.9386,0.312757,0.309475,0.294542
+wjl110_emotion_classifier,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/WJL110__emotion-classifier,ok,,102269955,390.129,0.2791,1458,56.1583,0.038517,25.9623,0.347737,0.25299,0.211956
+johnson8187_chinese_emotion,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/Johnson8187__Chinese-Emotion,ok,,559898632,2135.844,1.5231,1458,193.5772,0.132769,7.5319,0.575992,0.509397,0.572785

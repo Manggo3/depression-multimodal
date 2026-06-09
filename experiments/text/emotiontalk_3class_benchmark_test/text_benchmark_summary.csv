@@ -1,0 +1,8 @@
+model_name,model_id,status,error,param_count,param_memory_mb,load_seconds,num_texts,total_infer_seconds,avg_infer_seconds_per_text,texts_per_second,accuracy,macro_f1,weighted_f1
+erlangshen_110m,IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment,ok,,102269186,390.126,19.6888,1488,59.4748,0.03997,25.019,0.317876,0.281884,0.195467
+erlangshen_330m,IDEA-CCNL/Erlangshen-Roberta-330M-Sentiment,failed,load_failed: IDEA-CCNL/Erlangshen-Roberta-330M-Sentiment does not appear to have a file named pytorch_model.bin or model.safetensors.,,,8.0494,1488,0.0,0.0,1488000000.0,,,
+uer_jd_binary,uer/roberta-base-finetuned-jd-binary-chinese,failed,load_failed: uer/roberta-base-finetuned-jd-binary-chinese does not appear to have a file named pytorch_model.bin or model.safetensors.,,,12.1087,1488,0.0,0.0,1488000000.0,,,
+uer_dianping,uer/roberta-base-finetuned-dianping-chinese,failed,load_failed: uer/roberta-base-finetuned-dianping-chinese does not appear to have a file named pytorch_model.bin or model.safetensors.,,,8.4105,1488,0.0,0.0,1488000000.0,,,
+uer_jd_full,uer/roberta-base-finetuned-jd-full-chinese,failed,load_failed: uer/roberta-base-finetuned-jd-full-chinese does not appear to have a file named pytorch_model.bin or model.safetensors.,,,12.2052,1488,0.0,0.0,1488000000.0,,,
+wjl110_emotion_classifier,WJL110/emotion-classifier,failed,load_failed: WJL110/emotion-classifier does not appear to have a file named pytorch_model.bin or model.safetensors.,,,12.0832,1488,0.0,0.0,1488000000.0,,,
+johnson8187_chinese_emotion,Johnson8187/Chinese-Emotion,failed,load_failed: Johnson8187/Chinese-Emotion does not appear to have a file named pytorch_model.bin or model.safetensors.,,,8.9481,1488,0.0,0.0,1488000000.0,,,

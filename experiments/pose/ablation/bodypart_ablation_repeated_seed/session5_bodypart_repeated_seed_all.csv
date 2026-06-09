@@ -1,0 +1,26 @@
+﻿subset_name,pretty_name,best_epoch,val_acc,val_f1,val_uar,run_dir,seed
+upper_body,Upper body,5,0.2589285714285714,0.2149990177569873,0.4852917076368404,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_upper_body,
+torso_arms,Torso + arms,6,0.4776785714285714,0.3629252246469832,0.4242051786299574,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_torso_arms,
+upper_body_no_hands,Upper no hands,5,0.2991071428571428,0.2597062175550548,0.4119960668633234,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_upper_body_no_hands,
+shared21_full,Full shared21,2,0.2410714285714285,0.2185139730313597,0.3566453621763356,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_shared21_full,
+no_head,No head,2,0.1741071428571428,0.1520069460752941,0.2920353982300885,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_runs\session5\stgcn_no_head,
+no_head,No head,6,0.2747747747747748,0.221523707967743,0.3095750314897515,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_no_head_seed52,52.0
+no_head,No head,8,0.2209944751381215,0.1348484848484848,0.375,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_no_head_seed62,62.0
+no_head,No head,5,0.2009345794392523,0.2013925013495607,0.3580672548623049,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_no_head_seed72,72.0
+no_head,No head,4,0.2597402597402597,0.1736938300779086,0.2758313349320543,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_no_head_seed82,82.0
+shared21_full,Full shared21,1,0.2207207207207207,0.1306878886666849,0.2680457746478873,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_shared21_full_seed52,52.0
+shared21_full,Full shared21,1,0.3812154696132597,0.1690171876957214,0.2627719502719502,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_shared21_full_seed62,62.0
+shared21_full,Full shared21,5,0.1915887850467289,0.1824442576040242,0.3523092437163627,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_shared21_full_seed72,72.0
+shared21_full,Full shared21,4,0.3506493506493506,0.2254207171505485,0.2928856914468425,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_shared21_full_seed82,82.0
+torso_arms,Torso + arms,10,0.2927927927927928,0.2470999800066065,0.3748933642505438,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_torso_arms_seed52,52.0
+torso_arms,Torso + arms,2,0.1602209944751381,0.1465885189950461,0.3547008547008547,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_torso_arms_seed62,62.0
+torso_arms,Torso + arms,8,0.2990654205607476,0.2740127949106277,0.3237281041786047,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_torso_arms_seed72,72.0
+torso_arms,Torso + arms,7,0.4242424242424242,0.368313049357674,0.3986612342778838,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_torso_arms_seed82,82.0
+upper_body_no_hands,Upper no hands,6,0.3783783783783784,0.2867373950250662,0.3909960780945837,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_no_hands_seed52,52.0
+upper_body_no_hands,Upper no hands,1,0.2762430939226519,0.1620644312952005,0.2948717948717949,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_no_hands_seed62,62.0
+upper_body_no_hands,Upper no hands,4,0.3457943925233644,0.3203698998234299,0.3534447646655655,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_no_hands_seed72,72.0
+upper_body_no_hands,Upper no hands,9,0.3809523809523809,0.3188671767300799,0.3988675997977128,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_no_hands_seed82,82.0
+upper_body,Upper body,6,0.2252252252252252,0.1687061711079943,0.3056796060918356,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_seed52,52.0
+upper_body,Upper body,4,0.2651933701657458,0.1806984223028999,0.4043803418803419,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_seed62,62.0
+upper_body,Upper body,5,0.2336448598130841,0.2086680876646444,0.3683385579937304,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_seed72,72.0
+upper_body,Upper body,4,0.316017316017316,0.2338460312581816,0.287398570939167,D:\LQ\pythonProject\抑郁症项目\experiments\pose\bodypart_ablation_repeated_seed\session5\stgcn_upper_body_seed82,82.0

@@ -1,0 +1,17 @@
+﻿benchmark,model,setting,role,acc,f1,uar,acc_std,f1_std,uar_std
+Kinematic Actors Emotions,BiLSTM,single_run,baseline,0.528,0.496761,0.5284,,,
+Kinematic Actors Emotions,ST-GCN,single_run,baseline,0.576,0.576816,0.596394,,,
+Kinematic Actors Emotions,AGCN,single_run,formal_benchmark_12e,0.464,0.42279,0.467497,,,
+Kinematic Actors Emotions,CTR-GCN,single_run,formal_benchmark_12e,0.488,0.488175,0.500773,,,
+IEMOCAP Session5,BiLSTM,single_run_baseline,baseline,0.232143,0.235053,0.438176,,,
+IEMOCAP Session5,ST-GCN,single_run_baseline,baseline,0.276786,0.249911,0.384013,,,
+IEMOCAP Session5,AGCN,mean_std_main,repeated_seed_5,0.451786,0.373684,0.470084,0.099681,0.076438,0.048316
+IEMOCAP Session5,CTR-GCN,mean_std_main,repeated_seed_5,0.455357,0.355915,0.457891,0.134966,0.117233,0.137063
+Pseudo-BEAT warm-start dry-run,AGCN,source_pretrain,technical_validation,0.25,0.1,0.25,,,
+Pseudo-BEAT warm-start dry-run,AGCN,target_scratch,technical_validation,0.0,0.0,0.0,,,
+Pseudo-BEAT warm-start dry-run,AGCN,target_warm_start,technical_validation,0.0,0.0,0.0,,,
+Pseudo-BEAT warm-start dry-run,AGCN,warm_minus_scratch,technical_validation,0.0,0.0,0.0,,,
+Pseudo-BEAT warm-start dry-run,CTR-GCN,source_pretrain,technical_validation,0.25,0.1,0.25,,,
+Pseudo-BEAT warm-start dry-run,CTR-GCN,target_scratch,technical_validation,0.125,0.06,0.0625,,,
+Pseudo-BEAT warm-start dry-run,CTR-GCN,target_warm_start,technical_validation,0.4583333333333333,0.2391304347826087,0.2291666666666666,,,
+Pseudo-BEAT warm-start dry-run,CTR-GCN,warm_minus_scratch,technical_validation,0.333333,0.17913,0.166667,,,

@@ -1,0 +1,5 @@
+model_name,backend,model_id,status,error,param_count,param_memory_mb,load_seconds,num_samples,num_valid_predictions,total_audio_seconds,total_infer_seconds,avg_infer_seconds_per_sample,files_per_second,rtf_total,accuracy,f1_macro,f1_per_class
+emotion2vec_plus_base,funasr,iic/emotion2vec_plus_base,ok,,93797909,357.811,16.2135,5,4,30.4303,0.6316,0.1263,7.9162,0.0208,1.0,1.0,{'neutral': 1.0}
+emotion2vec_plus_large,funasr,iic/emotion2vec_plus_large,ok,,164048921,625.797,3.3893,5,5,30.4303,0.191,0.0382,26.1781,0.0063,0.4,0.466667,"{'angry': 1.0, 'happy': 0.0, 'neutral': 0.4}"
+sensevoice_small,funasr,iic/SenseVoiceSmall,ok,,233999167,892.636,3.2812,5,5,30.4303,0.7568,0.1514,6.6065,0.0249,1.0,1.0,"{'angry': 1.0, 'neutral': 1.0}"
+superb_wav2vec2_er,transformers,superb/wav2vec2-base-superb-er,ok,,94569617,360.754,2.8129,5,5,30.4303,2.1907,0.4381,2.2824,0.072,0.4,0.355556,"{'angry': 0.666667, 'happy': 0.0, 'neutral': 0.4}"

@@ -1,0 +1,61 @@
+{
+  "dataset": "TIX007/chinese-sentiment",
+  "source_repo": "https://huggingface.co/datasets/TIX007/chinese-sentiment",
+  "split_stats": {
+    "train": {
+      "rows_before_dedup": 16000,
+      "rows_after_empty_filter": 16000,
+      "rows_after_dedup": 16000
+    },
+    "validation": {
+      "rows_before_dedup": 2000,
+      "rows_after_empty_filter": 2000,
+      "rows_after_dedup": 2000
+    },
+    "test": {
+      "rows_before_dedup": 2000,
+      "rows_after_empty_filter": 2000,
+      "rows_after_dedup": 2000
+    }
+  },
+  "num_rows_total": 20000,
+  "num_rows_eval": 16668,
+  "num_rows_eval_test": 1667,
+  "raw_label_counts": [
+    [
+      "sadness",
+      3335
+    ],
+    [
+      "joy",
+      3335
+    ],
+    [
+      "love",
+      3333
+    ],
+    [
+      "anger",
+      3333
+    ],
+    [
+      "surprise",
+      3332
+    ],
+    [
+      "fear",
+      3332
+    ]
+  ],
+  "eval_label_counts": [
+    [
+      "negative",
+      10000
+    ],
+    [
+      "positive",
+      6668
+    ]
+  ],
+  "drop_count": 3332
+}

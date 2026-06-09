@@ -1,0 +1,31 @@
+{
+  "manifest": "D:\\LQ\\pythonProject\\抑郁症项目\\datasets\\emotiontalk\\manifests\\face_emotiontalk_7class_test.csv",
+  "num_images": 3,
+  "results": [
+    {
+      "model": "deepface_emotion",
+      "load_seconds": 9.7,
+      "num_images": 3,
+      "no_face": 0,
+      "error": 0,
+      "face_detection_rate": 1.0,
+      "total_infer_seconds": 1.4,
+      "avg_infer_seconds": 0.4818,
+      "fps": 2.1,
+      "acc_7class": 0.0,
+      "f1_7class": 0.0,
+      "f1_per_class_7": {
+        "angry": 0.0,
+        "disgust": 0.0,
+        "fear": 0.0,
+        "happy": 0.0,
+        "sad": 0.0,
+        "surprise": 0.0,
+        "neutral": 0.0
+      },
+      "acc_4class": 0.0,
+      "f1_4class": 0.0,
+      "f1_per_class_4": {}
+    }
+  ]
+}

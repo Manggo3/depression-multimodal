@@ -1,0 +1,5 @@
+﻿model_name,backend,model_id,status,error,param_count,param_memory_mb,load_seconds,num_samples,num_valid_predictions,total_audio_seconds,total_infer_seconds,avg_infer_seconds_per_sample,files_per_second,rtf_total,accuracy,f1_macro,f1_per_class
+emotion2vec_plus_base,funasr,iic/emotion2vec_plus_base,ok,,93797909,357.811,39.676,361,361,3233.6688,33.9193,0.094,10.6429,0.0105,0.626,0.626,"{'happy': 0.5763, 'neutral': 0.6228, 'sad': 0.6232, 'angry': 0.6816}"
+emotion2vec_plus_large,funasr,iic/emotion2vec_plus_large,ok,,164048921,625.797,3.2124,361,361,3233.6688,35.6905,0.0989,10.1147,0.011,0.6704,0.6698,"{'happy': 0.6344, 'neutral': 0.6758, 'sad': 0.6618, 'angry': 0.7072}"
+sensevoice_small,funasr,iic/SenseVoiceSmall,ok,,233999167,892.636,3.3786,361,359,3233.6688,60.8384,0.1685,5.9338,0.0188,0.507,0.5067,"{'happy': 0.3964, 'neutral': 0.4568, 'sad': 0.4954, 'angry': 0.6782}"
+superb_wav2vec2_er,transformers,superb/wav2vec2-base-superb-er,ok,,94569617,360.754,3.18,361,361,3233.6688,151.6158,0.42,2.381,0.0469,0.4848,0.4553,"{'happy': 0.3168, 'neutral': 0.52, 'sad': 0.34, 'angry': 0.6444}"

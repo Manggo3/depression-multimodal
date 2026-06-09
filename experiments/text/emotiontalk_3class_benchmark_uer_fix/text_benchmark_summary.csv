@@ -1,0 +1,4 @@
+model_name,model_id,status,error,param_count,param_memory_mb,load_seconds,num_texts,total_infer_seconds,avg_infer_seconds_per_text,texts_per_second,accuracy,macro_f1,weighted_f1
+uer_jd_binary,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/uer__roberta-base-finetuned-jd-binary-chinese,ok,,102269186,390.126,1.7486,1488,60.3657,0.040568,24.6498,0.257392,0.243478,0.169924
+uer_dianping,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/uer__roberta-base-finetuned-dianping-chinese,ok,,102269186,390.126,0.3096,1488,57.656,0.038747,25.8083,0.296371,0.250787,0.17651
+uer_jd_full,D:/LQ/pythonProject/抑郁症项目/datasets/hf_model_cache/text/uer__roberta-base-finetuned-jd-full-chinese,ok,,102271493,390.135,0.3376,1488,57.6353,0.038733,25.8175,0.306452,0.30863,0.281496

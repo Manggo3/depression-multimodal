@@ -1,0 +1,129 @@
+{
+  "goal_status": "active",
+  "phase_1": {
+    "status": "completed",
+    "evidence": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\pose_baseline_summary.csv",
+    "summary": {
+      "kinematic_best_single_model": {
+        "model": "ST-GCN",
+        "acc": 0.576,
+        "f1": 0.576816,
+        "uar": 0.596394
+      },
+      "session5_existing_best_single_model": {
+        "model": "ST-GCN",
+        "acc": 0.276786,
+        "f1": 0.249911,
+        "uar": 0.384013
+      }
+    }
+  },
+  "phase_2": {
+    "status": "completed",
+    "evidence": [
+      "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\pose_backbone_comparison_current.csv",
+      "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\session5_repeated_seed_pilot\\session5_repeated_seed_mean_std.csv",
+      "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation_repeated_seed\\session5_bodypart_repeated_seed_mean_std.csv"
+    ],
+    "summary": {
+      "session5_repeated_seed": {
+        "agcn": {
+          "acc_mean": 0.451786,
+          "acc_std": 0.099681,
+          "f1_mean": 0.373684,
+          "f1_std": 0.076438,
+          "uar_mean": 0.470084,
+          "uar_std": 0.048316
+        },
+        "ctrgcn": {
+          "acc_mean": 0.455357,
+          "acc_std": 0.134966,
+          "f1_mean": 0.355915,
+          "f1_std": 0.117233,
+          "uar_mean": 0.457891,
+          "uar_std": 0.137063
+        },
+        "current_recommendation": "AGCN",
+        "recommendation_reason": "Higher mean F1/UAR and better stability on Session5 repeated-seed."
+      },
+      "bodypart": {
+        "torso_arms": {
+          "acc_mean": 0.3308000406999348,
+          "uar_mean": 0.3752377472075688
+        },
+        "upper_body_no_hands": {
+          "acc_mean": 0.3360950777267836,
+          "uar_mean": 0.370035260858596
+        },
+        "current_signal": "Compact upper-body subsets outperform full shared21 on current Session5 dialogue line."
+      }
+    }
+  },
+  "phase_3": {
+    "status": "technical_validation_completed",
+    "real_beat_completed": false,
+    "external_readiness": {
+      "BEAT": {
+        "exists": false,
+        "status": "missing"
+      },
+      "iMiGUE": {
+        "exists": false,
+        "status": "missing"
+      }
+    },
+    "summary": {
+      "current_state": "technical validation completed; real transfer pending external raw data",
+      "next_required_external_condition": "Real BEAT or iMiGUE raw data available under datasets/"
+    }
+  },
+  "verification": {
+    "status": "completed",
+    "evidence": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\verification\\pose_pipeline_verification.json",
+    "summary": {
+      "repeated_seed_models_ok": true,
+      "bodypart_subsets_present": [
+        "no_head",
+        "shared21_full",
+        "torso_arms",
+        "upper_body",
+        "upper_body_no_hands"
+      ],
+      "goal_status_active": true,
+      "goal_phase3_status": "technical_validation_completed",
+      "stage3_technical_validation": true,
+      "readiness_keys": [
+        "BEAT",
+        "iMiGUE"
+      ],
+      "unified_summary_benchmarks": [
+        "IEMOCAP Session5",
+        "Kinematic Actors Emotions",
+        "Pseudo-BEAT warm-start dry-run"
+      ],
+      "unified_summary_contains_pseudo_beat": true
+    }
+  },
+  "artifact_index": {
+    "status": "completed",
+    "evidence": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\artifact_index\\pose_artifact_index.md"
+  },
+  "bundle_maintenance": {
+    "status": "completed",
+    "evidence": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bundle_status\\rebuild_pose_bundle_status.md"
+  },
+  "overall_recommendation": {
+    "research_mainline": "AGCN on Session5 with torso_arms / upper-body focused analysis retained as supporting evidence",
+    "engineering_baseline": "ST-GCN",
+    "external_transfer_priority": [
+      "BEAT->AGCN",
+      "BEAT->CTR-GCN",
+      "iMiGUE as backup"
+    ]
+  },
+  "not_yet_done": [
+    "Real BEAT shared21 conversion",
+    "Real AGCN scratch vs warm-start",
+    "Real CTR-GCN scratch vs warm-start"
+  ]
+}

@@ -1,0 +1,5 @@
+﻿benchmark,model_name,role,model_dir,history_csv_exists,eval_metrics_exists,best_epoch_by_val_uar,best_val_acc_in_history,best_val_macro_f1_in_history,best_val_uar_in_history,eval_split,eval_num_samples,eval_acc,eval_macro_f1,eval_uar
+IEMOCAP Session5,BiLSTM,baseline,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_shared21_bilstm_dialog,True,True,17,0.23214285714285715,0.23505319383485268,0.43817600786627336,val,224,0.232143,0.235053,0.438176
+IEMOCAP Session5,ST-GCN,baseline,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_shared21_stgcn_dialog,True,True,3,0.2767857142857143,0.2499107142857143,0.38401343821697803,val,224,0.276786,0.249911,0.384013
+IEMOCAP Session5,AGCN-e20,longrun_benchmark,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_shared21_agcn_dialog_e20,True,True,16,0.29017857142857145,0.2738878652793747,0.47902327105866926,val,224,0.290179,0.273888,0.479023
+IEMOCAP Session5,CTR-GCN-e20,longrun_benchmark,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_shared21_ctrgcn_dialog_e20,True,True,20,0.29910714285714285,0.2713649629574197,0.4023271058669289,val,224,0.299107,0.271365,0.402327

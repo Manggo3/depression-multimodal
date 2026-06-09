@@ -1,0 +1,32 @@
+[
+  {
+    "dataset": "session5",
+    "subset_name": "shared21_full",
+    "manifest_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\shared21_full\\skeleton_manifest.csv",
+    "subset_spec": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\shared21_full\\subset_spec.json"
+  },
+  {
+    "dataset": "session5",
+    "subset_name": "upper_body",
+    "manifest_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\upper_body\\skeleton_manifest.csv",
+    "subset_spec": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\upper_body\\subset_spec.json"
+  },
+  {
+    "dataset": "session5",
+    "subset_name": "upper_body_no_hands",
+    "manifest_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\upper_body_no_hands\\skeleton_manifest.csv",
+    "subset_spec": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\upper_body_no_hands\\subset_spec.json"
+  },
+  {
+    "dataset": "session5",
+    "subset_name": "torso_arms",
+    "manifest_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\torso_arms\\skeleton_manifest.csv",
+    "subset_spec": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\torso_arms\\subset_spec.json"
+  },
+  {
+    "dataset": "session5",
+    "subset_name": "no_head",
+    "manifest_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\no_head\\skeleton_manifest.csv",
+    "subset_spec": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation\\session5\\no_head\\subset_spec.json"
+  }
+]

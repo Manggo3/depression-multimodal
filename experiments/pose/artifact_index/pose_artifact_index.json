@@ -1,0 +1,138 @@
+{
+  "sections": [
+    {
+      "name": "方案文档",
+      "items": [
+        {
+          "label": "姿态总方案",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\docs\\姿态情绪识别模型测试对比解决方案.md"
+        },
+        {
+          "label": "阶段二接入清单",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\docs\\姿态阶段二接入清单.md"
+        },
+        {
+          "label": "阶段三迁移准备清单",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\docs\\姿态阶段三迁移准备清单.md"
+        }
+      ]
+    },
+    {
+      "name": "阶段性状态",
+      "items": [
+        {
+          "label": "姿态总目标状态",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\goal_status\\pose_goal_status.md"
+        },
+        {
+          "label": "姿态主线验证状态",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\verification\\pose_pipeline_verification.md"
+        },
+        {
+          "label": "阶段三状态",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\stage3_status\\stage3_status.md"
+        },
+        {
+          "label": "外部迁移就绪检查",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\stage3_status\\external_transfer_readiness.md"
+        }
+      ]
+    },
+    {
+      "name": "核心结果表",
+      "items": [
+        {
+          "label": "阶段一基线汇总",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\pose_baseline_summary.csv"
+        },
+        {
+          "label": "当前 backbone 主表",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\pose_backbone_comparison_current.csv"
+        },
+        {
+          "label": "Session5 repeated-seed 均值方差",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\session5_repeated_seed_pilot\\session5_repeated_seed_mean_std.csv"
+        },
+        {
+          "label": "body-part repeated-seed 均值方差",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation_repeated_seed\\session5_bodypart_repeated_seed_mean_std.csv"
+        },
+        {
+          "label": "warm-start dry-run 对照",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\warmstart_dryrun_comparison.csv"
+        }
+      ]
+    },
+    {
+      "name": "统一汇报",
+      "items": [
+        {
+          "label": "统一汇报摘要",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_selection_summary.md"
+        },
+        {
+          "label": "统一汇总表",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_selection_summary.csv"
+        },
+        {
+          "label": "统一汇报 docx",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\姿态情绪识别模型阶段性比较与主线建议.docx"
+        }
+      ]
+    },
+    {
+      "name": "关键图表",
+      "items": [
+        {
+          "label": "Kinematic backbone 对比",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_kinematic_scores.png"
+        },
+        {
+          "label": "Session5 backbone 对比",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_session5_scores.png"
+        },
+        {
+          "label": "Session5 稳定性",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_session5_stability.png"
+        },
+        {
+          "label": "Session5 per-seed 趋势",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_session5_per_seed.png"
+        },
+        {
+          "label": "Session5 body-part",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_session5_bodypart_ablation.png"
+        },
+        {
+          "label": "warm-start delta",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\stage3_status\\warmstart_dryrun_deltas.png"
+        }
+      ]
+    },
+    {
+      "name": "关键脚本",
+      "items": [
+        {
+          "label": "AGCN 训练",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\src\\pose\\models\\train_agcn.py"
+        },
+        {
+          "label": "CTR-GCN 训练",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\src\\pose\\models\\train_ctrgcn.py"
+        },
+        {
+          "label": "warm-start 实验",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\run_pose_warmstart_experiment.py"
+        },
+        {
+          "label": "外部迁移总控",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\run_pose_external_transfer_pipeline.py"
+        },
+        {
+          "label": "主线验证",
+          "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\verify_pose_pipeline_status.py"
+        }
+      ]
+    }
+  ]
+}

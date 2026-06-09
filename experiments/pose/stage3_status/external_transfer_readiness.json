@@ -1,0 +1,12 @@
+{
+  "datasets": {
+    "BEAT": {
+      "exists": false,
+      "status": "missing"
+    },
+    "iMiGUE": {
+      "exists": false,
+      "status": "missing"
+    }
+  }
+}

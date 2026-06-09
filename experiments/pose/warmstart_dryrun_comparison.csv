@@ -1,0 +1,9 @@
+﻿model,setting,model_dir,best_epoch,val_acc,val_macro_f1,val_uar
+AGCN,source_pretrain,D:\LQ\pythonProject\抑郁症项目\experiments\pose\warmstart_dryrun_agcn\agcn_pretrain_source,1,0.25,0.1,0.25
+AGCN,target_scratch,D:\LQ\pythonProject\抑郁症项目\experiments\pose\warmstart_dryrun_agcn\agcn_target_scratch,1,0.0,0.0,0.0
+AGCN,target_warm_start,D:\LQ\pythonProject\抑郁症项目\experiments\pose\warmstart_dryrun_agcn\agcn_target_warm,1,0.0,0.0,0.0
+AGCN,warm_minus_scratch,,,0.000000,0.000000,0.000000
+CTR-GCN,source_pretrain,D:\LQ\pythonProject\抑郁症项目\experiments\pose\warmstart_dryrun_ctrgcn\ctrgcn_pretrain_source,1,0.25,0.1,0.25
+CTR-GCN,target_scratch,D:\LQ\pythonProject\抑郁症项目\experiments\pose\warmstart_dryrun_ctrgcn\ctrgcn_target_scratch,2,0.125,0.060000000000000005,0.0625
+CTR-GCN,target_warm_start,D:\LQ\pythonProject\抑郁症项目\experiments\pose\warmstart_dryrun_ctrgcn\ctrgcn_target_warm,1,0.4583333333333333,0.2391304347826087,0.22916666666666666
+CTR-GCN,warm_minus_scratch,,,0.333333,0.179130,0.166667

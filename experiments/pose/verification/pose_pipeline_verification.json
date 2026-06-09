@@ -1,0 +1,83 @@
+{
+  "files": {
+    "phase1_baseline": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\pose_baseline_summary.csv",
+      "exists": true,
+      "size": 2250
+    },
+    "phase2_backbone": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\pose_backbone_comparison_current.csv",
+      "exists": true,
+      "size": 5491
+    },
+    "phase2_repeated": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\session5_repeated_seed_pilot\\session5_repeated_seed_mean_std.csv",
+      "exists": true,
+      "size": 242
+    },
+    "phase2_bodypart": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\bodypart_ablation_repeated_seed\\session5_bodypart_repeated_seed_mean_std.csv",
+      "exists": true,
+      "size": 848
+    },
+    "phase3_status": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\stage3_status\\stage3_status.json",
+      "exists": true,
+      "size": 810
+    },
+    "phase3_readiness": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\stage3_status\\external_transfer_readiness.json",
+      "exists": true,
+      "size": 175
+    },
+    "goal_status": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\goal_status\\pose_goal_status.json",
+      "exists": true,
+      "size": 4056
+    },
+    "unified_summary": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\pose_selection_summary.csv",
+      "exists": true,
+      "size": 1597
+    },
+    "unified_docx": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\reports\\pose_selection_unified\\姿态情绪识别模型阶段性比较与主线建议.docx",
+      "exists": true,
+      "size": 572782
+    },
+    "plan_doc": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\docs\\姿态情绪识别模型测试对比解决方案.md",
+      "exists": true,
+      "size": 48752
+    },
+    "stage3_doc": {
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\docs\\姿态阶段三迁移准备清单.md",
+      "exists": true,
+      "size": 11543
+    }
+  },
+  "semantic_checks": {
+    "repeated_seed_models_ok": true,
+    "bodypart_subsets_present": [
+      "no_head",
+      "shared21_full",
+      "torso_arms",
+      "upper_body",
+      "upper_body_no_hands"
+    ],
+    "goal_status_active": true,
+    "goal_phase3_status": "technical_validation_completed",
+    "stage3_technical_validation": true,
+    "readiness_keys": [
+      "BEAT",
+      "iMiGUE"
+    ],
+    "unified_summary_benchmarks": [
+      "IEMOCAP Session5",
+      "Kinematic Actors Emotions",
+      "Pseudo-BEAT warm-start dry-run"
+    ],
+    "unified_summary_contains_pseudo_beat": true
+  },
+  "all_required_files_present": true
+}

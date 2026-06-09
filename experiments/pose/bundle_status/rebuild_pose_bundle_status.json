@@ -1,0 +1,37 @@
+{
+  "status": "success",
+  "python": "D:\\Software\\Anaconda3\\envs\\lq_multiEmo\\python.exe",
+  "ran_at": "2026-06-05T18:26:56",
+  "steps": [
+    {
+      "script": "build_pose_stage3_status.py",
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\build_pose_stage3_status.py",
+      "ran_at": "2026-06-05T18:26:50"
+    },
+    {
+      "script": "check_pose_external_transfer_readiness.py",
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\check_pose_external_transfer_readiness.py",
+      "ran_at": "2026-06-05T18:26:50"
+    },
+    {
+      "script": "build_pose_artifact_index.py",
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\build_pose_artifact_index.py",
+      "ran_at": "2026-06-05T18:26:50"
+    },
+    {
+      "script": "build_pose_unified_report.py",
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\build_pose_unified_report.py",
+      "ran_at": "2026-06-05T18:26:54"
+    },
+    {
+      "script": "verify_pose_pipeline_status.py",
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\verify_pose_pipeline_status.py",
+      "ran_at": "2026-06-05T18:26:55"
+    },
+    {
+      "script": "build_pose_goal_status.py",
+      "path": "D:\\LQ\\pythonProject\\抑郁症项目\\scripts\\build_pose_goal_status.py",
+      "ran_at": "2026-06-05T18:26:56"
+    }
+  ]
+}

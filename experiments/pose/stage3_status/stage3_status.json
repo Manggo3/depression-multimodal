@@ -1,0 +1,26 @@
+{
+  "stage3_status": "technical_validation_completed",
+  "real_beat_completed": false,
+  "source_domain": "pseudo-BEAT built from Kinematic Actors Emotions",
+  "artifacts": {
+    "comparison_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\warmstart_dryrun_comparison.csv",
+    "delta_chart": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\stage3_status\\warmstart_dryrun_deltas.png"
+  },
+  "models": {
+    "AGCN": {
+      "warm_minus_scratch": {
+        "acc": 0.0,
+        "f1": 0.0,
+        "uar": 0.0
+      }
+    },
+    "CTR-GCN": {
+      "warm_minus_scratch": {
+        "acc": 0.333333,
+        "f1": 0.17913,
+        "uar": 0.166667
+      }
+    }
+  },
+  "next_step": "Run the same AGCN/CTR-GCN warm-start protocol on the real BEAT Chinese subset."
+}

@@ -1,0 +1,5 @@
+﻿benchmark,model_name,role,model_dir,history_csv_exists,eval_metrics_exists,best_epoch_by_val_uar,best_val_acc_in_history,best_val_macro_f1_in_history,best_val_uar_in_history,eval_split,eval_num_samples,eval_acc,eval_macro_f1,eval_uar
+IEMOCAP Session5,AGCN-seed72,repeated_seed,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_repeated_seed_pilot\agcn_seed72,True,True,10,0.29439252336448596,0.24937103001619132,0.3452194357366771,val,224,0.607143,0.473475,0.511185
+IEMOCAP Session5,AGCN-seed82,repeated_seed,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_repeated_seed_pilot\agcn_seed82,True,True,2,0.16883116883116883,0.1731139827914021,0.3530105711349288,val,224,0.410714,0.334688,0.409005
+IEMOCAP Session5,CTR-GCN-seed72,repeated_seed,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_repeated_seed_pilot\ctrgcn_seed72,True,True,2,0.27102803738317754,0.2552030961957433,0.3480196149481467,val,224,0.526786,0.461862,0.631186
+IEMOCAP Session5,CTR-GCN-seed82,repeated_seed,D:\LQ\pythonProject\抑郁症项目\experiments\pose\session5_repeated_seed_pilot\ctrgcn_seed82,True,True,3,0.18614718614718614,0.18034640130011798,0.36440284507088205,val,224,0.450893,0.398049,0.502786

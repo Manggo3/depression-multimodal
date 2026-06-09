@@ -1,0 +1,45 @@
+{
+  "subset_name": "upper_body_no_hands",
+  "num_joints": 8,
+  "joint_names": [
+    "spine",
+    "spine_upper",
+    "neck",
+    "head",
+    "left_shoulder",
+    "left_elbow",
+    "right_shoulder",
+    "right_elbow"
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      6,
+      7
+    ]
+  ],
+  "source_subset": "shared21"
+}

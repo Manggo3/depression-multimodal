@@ -1,44 +1,75 @@
-# Python
+# ===== 数据集（忽略原始数据，保留 manifest）=====
+datasets/**/raw/
+datasets/**/*.wav
+datasets/**/*.mp4
+datasets/**/*.bvh
+datasets/**/*.avi
+datasets/**/*.mov
+datasets/**/*.zip
+datasets/**/extracted_*/
+datasets/**/pose_sequences/
+datasets/**/hf_model_cache/
+datasets/**/archives/
+# 保留 manifests 目录
+!datasets/**/manifests/
+
+# ===== 实验结果（保留结构和关键产物，忽略大文件）=====
+# 保留 CSV/MD/PNG 等分析产物
+# 忽略模型权重和大型二进制文件
+experiments/**/*.pt
+experiments/**/*.pth
+experiments/**/*.ckpt
+experiments/**/*.onnx
+experiments/**/*.npy
+experiments/**/*.npz
+experiments/**/*.pkl
+experiments/**/skeleton_npz/
+experiments/**/predictions.csv
+
+# ===== 报告（保留）=====
+# reports/ 不再整体忽略
+
+# ===== 部署产物（忽略）=====
+deploy_models/
+deploy_onnx/
+4模态api封装交付版/
+4模态api封装交付版.zip
+
+# ===== 第三方代码（忽略）=====
+external/
+tmp_poster_v2/
+
+# ===== Python =====
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
-
-# Virtual envs
 .venv/
 venv/
 env/
 envs/
 
-# OS / editor
+# ===== IDE / OS =====
 .DS_Store
 Thumbs.db
 .vscode/
+.idea/
 
-# Logs / temp
+# ===== 日志 / 临时文件 =====
 *.log
+*.log.*
 tmp/
 temp/
 
-# Large datasets and raw assets
-datasets/
-data/
-
-# Experiment outputs and model artifacts
-experiments/
-reports/
-*.pt
-*.pth
-*.ckpt
-*.safetensors
-*.onnx
-*.npz
-*.npy
-*.pkl
-*.rar
+# ===== 大文件 =====
 *.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
 
-# Raw media / motion capture assets
+# ===== 原始媒体 =====
 *.avi
 *.mp4
 *.mov
@@ -47,9 +78,21 @@ reports/
 *.mocap
 *.bvh
 
-# Notebook checkpoints
+# ===== 模型权重（全局忽略，需要时用 git add -f）=====
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.pkl
+
+# ===== Notebook =====
 .ipynb_checkpoints/
 
-# Claude Code 配置
+# ===== Claude Code =====
 CLAUDE.md
 .claude/
+
+# ===== 覆盖：src/face 中的 ONNX 模型需要追踪 =====
+!src/face/*.onnx

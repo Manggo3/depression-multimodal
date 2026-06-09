@@ -1,0 +1,2 @@
+﻿num_samples,acc,macro_f1,uar,weight_a,weight_b
+172,0.755814,0.756298,0.754261,0.3000,0.7000

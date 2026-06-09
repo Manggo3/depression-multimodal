@@ -1,0 +1,38 @@
+{
+  "source_manifest": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\kinematic_actors_shared21\\skeleton_manifest.csv",
+  "seq_len": 96,
+  "channels": "xyzv",
+  "group_key": "group_id",
+  "val_ratio": 0.2,
+  "seed": 42,
+  "label2id": {
+    "ang": 0,
+    "sad": 1,
+    "neu": 2,
+    "hap": 3
+  },
+  "train": {
+    "num_samples": 638,
+    "data_shape": [
+      638,
+      4,
+      96,
+      21,
+      1
+    ],
+    "data_path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\kinematic_actors_shared21_graph_export\\train_data.npy",
+    "labels_path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\kinematic_actors_shared21_graph_export\\train_labels.json"
+  },
+  "val": {
+    "num_samples": 125,
+    "data_shape": [
+      125,
+      4,
+      96,
+      21,
+      1
+    ],
+    "data_path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\kinematic_actors_shared21_graph_export\\val_data.npy",
+    "labels_path": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\kinematic_actors_shared21_graph_export\\val_labels.json"
+  }
+}

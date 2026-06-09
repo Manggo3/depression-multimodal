@@ -1,0 +1,2 @@
+﻿num_samples,num_train_samples,num_eval_samples,acc,macro_f1,uar,hidden_dim,dropout,lr
+172,145,172,0.779070,0.780877,0.785213,16,0.1000,0.010000
