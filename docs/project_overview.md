@@ -53,14 +53,17 @@
 
 ### face（🚧 进行中）
 
-- 当前暂定 `onnx_fer_resnet18`（部署友好）
-- 已完成 EmotionTalk 帧级 + FER2013 双数据集评测
-- 待完成：RAF-DB benchmark、utterance 级聚合
+- 推荐 `hsemotion_b0`（FER2013 ACC=0.73，EmotionTalk ACC=0.42，per-class F1 均衡）
+- 已排除 `onnx_fer_resnet18`（严重偏向 sad，FER2013 ACC=0.008）
+- V2 改进：DNN SSD 检测器 + 多帧投票，ACC 提升 5pp
+- 待完成：RAF-DB benchmark
 
 ### pose（🚧 进行中）
 
-- 阶段一（基线）：已完成，ST-GCN 为最强单模型
-- 阶段二（backbone 升级）：AGCN 暂时主推荐（5 seed 均值 + 稳定性）
+- 4 个 backbone（BiLSTM/ST-GCN/AGCN/CTR-GCN）已在 4 个数据集上评测
+- **IEMOCAP Session5**（224 验证样本）：AGCN 暂时主推荐（5 seed 均值 F1=0.37, UAR=0.47）
+- **EmotionTalk**（3,282 验证样本）：ST-GCN 综合最优（F1=0.31, UAR=0.40）
+- **Emognition**（47 验证样本）：数据量太小，结果不可靠
 - 阶段三（BEAT 迁移）：dry-run 已完成，待真实 BEAT 数据
 
 ## 负面情绪检测能力分析
@@ -74,7 +77,7 @@
 | **audio** | emotion2vec_plus_large | **0.55**（angry=0.64, sad=0.46） | 负面情绪检测最强 |
 | **text** | Chinese-Emotion | **0.50**（negative 类） | 对话情绪专家，负面检测稳定 |
 | **pose** | AGCN | **0.36**（ang=0.19, sad=0.53） | sad 检测强，angry 检测弱 |
-| **face** | onnx_fer_resnet18 | **0.11**（angry=0.09, sad=0.13） | 对话场景下表情模糊，负面检测几乎失效 |
+| **face** | hsemotion_b0 | **0.29**（angry=0.28, sad=0.31） | 对话场景下表情模糊，负面检测偏弱但优于其他模型 |
 
 **核心结论**：
 1. **audio 是负面情绪检测最可靠的模态**（F1=0.55），适合作为问诊系统的主要情绪信号

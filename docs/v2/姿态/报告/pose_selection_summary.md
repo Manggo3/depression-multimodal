@@ -2,8 +2,8 @@
 
 ## 当前口径
 
-- 主 benchmark：`IEMOCAP Session5`
-- 补充 benchmark：`Kinematic Actors Emotions`
+- 评测数据集：`IEMOCAP Session5`、`Kinematic Actors Emotions`
+- 
 - 当前正式比较 backbone：`BiLSTM`、`ST-GCN`、`2s-AGCN / AAGCN`、`CTR-GCN`
 - 阶段三定位：`BEAT warm-start`，不与当前主表混排
 
@@ -11,7 +11,7 @@
 
 - `Kinematic` 上当前仍是 `ST-GCN` 最强，说明在干净、理想化骨架数据上，现有主基线并没有被新 backbone 稳定超过。
 - `Session5` 上如果只看单次最好分，`CTR-GCN` 更容易冲高；但进入 `5 seed` 后，`AGCN` 的平均 `F1 / UAR` 更高，而且波动更小。
-- 按“主 benchmark 优先 + 均值 + 稳定性”选型，当前姿态模态的暂时主推荐候选是 `AGCN`，而 `ST-GCN` 仍保留为工程连续性最好的稳定基线。
+- 按均值 + 稳定性选型，当前姿态模态的暂时主推荐候选是 `AGCN`，而 `ST-GCN` 仍保留为工程连续性最好的稳定基线。
 
 ## Session5 repeated-seed（5 seed）
 
@@ -56,16 +56,15 @@
 
 ## 产物
 
-- 汇总表：`docs/v2/姿态/报告/pose_selection_summary.csv`
-- 图 1：`docs/v2/姿态/报告/pose_kinematic_scores.png`
-- 图 2：`docs/v2/姿态/报告/pose_session5_scores.png`
-- 图 3：`docs/v2/姿态/报告/pose_session5_stability.png`
-- 图 4：`docs/v2/姿态/报告/pose_session5_per_seed.png`
-- 图 5：`docs/v2/姿态/报告/pose_session5_bodypart_ablation.png`
-- 阶段性报告：`docs/v2/姿态/报告/姿态情绪识别模型阶段性比较与主线建议.docx`
-- 阶段三状态：`experiments/pose/stage3_status/stage3_status.md`
-- 外部迁移数据检查：`experiments/pose/stage3_status/external_transfer_readiness.md`
-- 总目标状态：`experiments/pose/goal_status/pose_goal_status.md`
+- 汇总表：`D:\LQ\pythonProject\抑郁症项目\docs\v2\姿态\报告\pose_selection_summary.csv`
+- 图 1：`D:\LQ\pythonProject\抑郁症项目\docs\v2\姿态\报告\pose_kinematic_scores.png`
+- 图 2：`D:\LQ\pythonProject\抑郁症项目\docs\v2\姿态\报告\pose_session5_scores.png`
+- 图 3：`D:\LQ\pythonProject\抑郁症项目\docs\v2\姿态\报告\pose_session5_stability.png`
+- 图 4：`D:\LQ\pythonProject\抑郁症项目\docs\v2\姿态\报告\pose_session5_per_seed.png`
+- 图 5：`D:\LQ\pythonProject\抑郁症项目\docs\v2\姿态\报告\pose_session5_bodypart_ablation.png`
+- 阶段三状态：`D:\LQ\pythonProject\抑郁症项目\experiments\pose\stage3_status\stage3_status.md`
+- 外部迁移数据检查：`D:\LQ\pythonProject\抑郁症项目\experiments\pose\stage3_status\external_transfer_readiness.md`
+- 总目标状态：`D:\LQ\pythonProject\抑郁症项目\experiments\pose\goal_status\pose_goal_status.md`
 
 ## 下一步
 
