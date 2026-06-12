@@ -1,0 +1,158 @@
+{
+  "emotion2vec_plus_base": {
+    "overall": {
+      "accuracy": 0.5929,
+      "macro_precision": 0.2706,
+      "macro_recall": 0.2679,
+      "macro_f1": 0.2645,
+      "weighted_precision": 0.7038,
+      "weighted_recall": 0.5929,
+      "weighted_f1": 0.6393,
+      "uar": 0.2679,
+      "total_samples": 1560,
+      "correct_samples": 925
+    },
+    "strengths": [
+      {
+        "label": "neutral",
+        "precision": 0.8148,
+        "recall": 0.6292,
+        "f1": 0.7101,
+        "support": 944,
+        "tp": 594,
+        "fp": 135,
+        "fn": 350
+      },
+      {
+        "label": "angry",
+        "precision": 0.6805,
+        "recall": 0.6174,
+        "f1": 0.6474,
+        "support": 345,
+        "tp": 213,
+        "fp": 100,
+        "fn": 132
+      },
+      {
+        "label": "happy",
+        "precision": 0.3731,
+        "recall": 0.4068,
+        "f1": 0.3892,
+        "support": 177,
+        "tp": 72,
+        "fp": 121,
+        "fn": 105
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "fearful",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 26,
+        "fn": 0
+      },
+      {
+        "label": "other",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 5,
+        "fn": 0
+      },
+      {
+        "label": "surprised",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 72,
+        "fn": 0
+      }
+    ]
+  },
+  "emotion2vec_plus_large": {
+    "overall": {
+      "accuracy": 0.5878,
+      "macro_precision": 0.2416,
+      "macro_recall": 0.258,
+      "macro_f1": 0.2406,
+      "weighted_precision": 0.7076,
+      "weighted_recall": 0.5878,
+      "weighted_f1": 0.6301,
+      "uar": 0.258,
+      "total_samples": 1560,
+      "correct_samples": 917
+    },
+    "strengths": [
+      {
+        "label": "neutral",
+        "precision": 0.8289,
+        "recall": 0.5953,
+        "f1": 0.693,
+        "support": 944,
+        "tp": 562,
+        "fp": 116,
+        "fn": 382
+      },
+      {
+        "label": "angry",
+        "precision": 0.6744,
+        "recall": 0.5884,
+        "f1": 0.6285,
+        "support": 345,
+        "tp": 203,
+        "fp": 98,
+        "fn": 142
+      },
+      {
+        "label": "sad",
+        "precision": 0.3636,
+        "recall": 0.5957,
+        "f1": 0.4516,
+        "support": 94,
+        "tp": 56,
+        "fp": 98,
+        "fn": 38
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "other",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0
+      },
+      {
+        "label": "surprised",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 51,
+        "fn": 0
+      },
+      {
+        "label": "unknown",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 8,
+        "fn": 0
+      }
+    ]
+  }
+}

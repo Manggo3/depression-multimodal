@@ -1,0 +1,84 @@
+{
+  "per_class": {
+    "ang": {
+      "precision": 0.2195,
+      "recall": 0.18,
+      "f1": 0.1978,
+      "support": 50,
+      "tp": 9,
+      "fp": 32,
+      "fn": 41
+    },
+    "hap": {
+      "precision": 0.2364,
+      "recall": 0.26,
+      "f1": 0.2476,
+      "support": 50,
+      "tp": 13,
+      "fp": 42,
+      "fn": 37
+    },
+    "neu": {
+      "precision": 0.1786,
+      "recall": 0.2,
+      "f1": 0.1887,
+      "support": 50,
+      "tp": 10,
+      "fp": 46,
+      "fn": 40
+    },
+    "sad": {
+      "precision": 0.1875,
+      "recall": 0.18,
+      "f1": 0.1837,
+      "support": 50,
+      "tp": 9,
+      "fp": 39,
+      "fn": 41
+    }
+  },
+  "overall": {
+    "accuracy": 0.205,
+    "macro_precision": 0.2055,
+    "macro_recall": 0.205,
+    "macro_f1": 0.2044,
+    "weighted_precision": 0.2055,
+    "weighted_recall": 0.205,
+    "weighted_f1": 0.2044,
+    "uar": 0.205,
+    "total_samples": 200,
+    "correct_samples": 41
+  },
+  "confusion_matrix": {
+    "ang": {
+      "ang": 9,
+      "hap": 12,
+      "neu": 13,
+      "sad": 16
+    },
+    "hap": {
+      "ang": 11,
+      "hap": 13,
+      "neu": 16,
+      "sad": 10
+    },
+    "neu": {
+      "ang": 10,
+      "hap": 17,
+      "neu": 10,
+      "sad": 13
+    },
+    "sad": {
+      "ang": 11,
+      "hap": 13,
+      "neu": 17,
+      "sad": 9
+    }
+  },
+  "labels": [
+    "ang",
+    "hap",
+    "neu",
+    "sad"
+  ]
+}

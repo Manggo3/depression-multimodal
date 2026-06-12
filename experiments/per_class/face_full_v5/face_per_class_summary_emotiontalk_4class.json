@@ -1,0 +1,34 @@
+{
+  "trpakov_vit": {
+    "overall": {
+      "accuracy": 0.0,
+      "macro_precision": NaN,
+      "macro_recall": NaN,
+      "macro_f1": NaN,
+      "weighted_precision": 0.0,
+      "weighted_recall": 0.0,
+      "weighted_f1": 0.0,
+      "uar": NaN,
+      "total_samples": 0,
+      "correct_samples": 0
+    },
+    "strengths": [],
+    "weaknesses": []
+  },
+  "mo_thecreator_vit": {
+    "overall": {
+      "accuracy": 0.0,
+      "macro_precision": NaN,
+      "macro_recall": NaN,
+      "macro_f1": NaN,
+      "weighted_precision": 0.0,
+      "weighted_recall": 0.0,
+      "weighted_f1": 0.0,
+      "uar": NaN,
+      "total_samples": 0,
+      "correct_samples": 0
+    },
+    "strengths": [],
+    "weaknesses": []
+  }
+}

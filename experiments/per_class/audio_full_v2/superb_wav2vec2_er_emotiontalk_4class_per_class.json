@@ -1,0 +1,84 @@
+{
+  "per_class": {
+    "angry": {
+      "precision": 0.2711,
+      "recall": 0.9507,
+      "f1": 0.4219,
+      "support": 345,
+      "tp": 328,
+      "fp": 882,
+      "fn": 17
+    },
+    "happy": {
+      "precision": 0.1497,
+      "recall": 0.1243,
+      "f1": 0.1358,
+      "support": 177,
+      "tp": 22,
+      "fp": 125,
+      "fn": 155
+    },
+    "neutral": {
+      "precision": 0.7143,
+      "recall": 0.0953,
+      "f1": 0.1682,
+      "support": 944,
+      "tp": 90,
+      "fp": 36,
+      "fn": 854
+    },
+    "sad": {
+      "precision": 0.3636,
+      "recall": 0.2979,
+      "f1": 0.3275,
+      "support": 94,
+      "tp": 28,
+      "fp": 49,
+      "fn": 66
+    }
+  },
+  "overall": {
+    "accuracy": 0.3,
+    "macro_precision": 0.3747,
+    "macro_recall": 0.367,
+    "macro_f1": 0.2633,
+    "weighted_precision": 0.5311,
+    "weighted_recall": 0.3,
+    "weighted_f1": 0.2302,
+    "uar": 0.367,
+    "total_samples": 1560,
+    "correct_samples": 468
+  },
+  "confusion_matrix": {
+    "angry": {
+      "angry": 328,
+      "happy": 9,
+      "neutral": 7,
+      "sad": 1
+    },
+    "happy": {
+      "angry": 125,
+      "happy": 22,
+      "neutral": 25,
+      "sad": 5
+    },
+    "neutral": {
+      "angry": 711,
+      "happy": 100,
+      "neutral": 90,
+      "sad": 43
+    },
+    "sad": {
+      "angry": 46,
+      "happy": 16,
+      "neutral": 4,
+      "sad": 28
+    }
+  },
+  "labels": [
+    "angry",
+    "happy",
+    "neutral",
+    "sad"
+  ]
+}

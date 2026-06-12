@@ -1,0 +1,273 @@
+{
+  "per_class": {
+    "LABEL_0": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 584,
+      "fn": 0
+    },
+    "LABEL_1": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 298,
+      "fn": 0
+    },
+    "LABEL_2": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 184,
+      "fn": 0
+    },
+    "LABEL_3": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 125,
+      "fn": 0
+    },
+    "LABEL_4": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 87,
+      "fn": 0
+    },
+    "LABEL_5": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 119,
+      "fn": 0
+    },
+    "LABEL_6": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 42,
+      "fn": 0
+    },
+    "LABEL_7": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 49,
+      "fn": 0
+    },
+    "negative": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 445,
+      "tp": 0,
+      "fp": 0,
+      "fn": 445
+    },
+    "neutral": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 858,
+      "tp": 0,
+      "fp": 0,
+      "fn": 858
+    },
+    "positive": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 185,
+      "tp": 0,
+      "fp": 0,
+      "fn": 185
+    }
+  },
+  "overall": {
+    "accuracy": 0.0,
+    "macro_precision": 0.0,
+    "macro_recall": 0.0,
+    "macro_f1": 0.0,
+    "weighted_precision": 0.0,
+    "weighted_recall": 0.0,
+    "weighted_f1": 0.0,
+    "uar": 0.0,
+    "total_samples": 1488,
+    "correct_samples": 0
+  },
+  "confusion_matrix": {
+    "LABEL_0": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "LABEL_1": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "LABEL_2": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "LABEL_3": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "LABEL_4": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "LABEL_5": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "LABEL_6": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "LABEL_7": {
+      "LABEL_0": 0,
+      "LABEL_1": 0,
+      "LABEL_2": 0,
+      "LABEL_3": 0,
+      "LABEL_4": 0,
+      "LABEL_5": 0,
+      "LABEL_6": 0,
+      "LABEL_7": 0,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "negative": {
+      "LABEL_0": 109,
+      "LABEL_1": 124,
+      "LABEL_2": 23,
+      "LABEL_3": 75,
+      "LABEL_4": 32,
+      "LABEL_5": 49,
+      "LABEL_6": 8,
+      "LABEL_7": 25,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "neutral": {
+      "LABEL_0": 397,
+      "LABEL_1": 154,
+      "LABEL_2": 85,
+      "LABEL_3": 48,
+      "LABEL_4": 53,
+      "LABEL_5": 67,
+      "LABEL_6": 32,
+      "LABEL_7": 22,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    },
+    "positive": {
+      "LABEL_0": 78,
+      "LABEL_1": 20,
+      "LABEL_2": 76,
+      "LABEL_3": 2,
+      "LABEL_4": 2,
+      "LABEL_5": 3,
+      "LABEL_6": 2,
+      "LABEL_7": 2,
+      "negative": 0,
+      "neutral": 0,
+      "positive": 0
+    }
+  },
+  "labels": [
+    "LABEL_0",
+    "LABEL_1",
+    "LABEL_2",
+    "LABEL_3",
+    "LABEL_4",
+    "LABEL_5",
+    "LABEL_6",
+    "LABEL_7",
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

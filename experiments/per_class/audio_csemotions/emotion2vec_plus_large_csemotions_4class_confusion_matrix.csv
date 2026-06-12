@@ -1,0 +1,7 @@
+true\pred,angry,fearful,happy,neutral,sad,surprised
+angry,64,1,1,6,7,36
+fearful,0,0,0,0,0,0
+happy,1,0,48,29,1,11
+neutral,0,0,0,74,0,0
+sad,1,2,0,36,43,0
+surprised,0,0,0,0,0,0

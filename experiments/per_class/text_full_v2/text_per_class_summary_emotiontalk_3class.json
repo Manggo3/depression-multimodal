@@ -1,0 +1,548 @@
+{
+  "chinese_emotion": {
+    "overall": {
+      "accuracy": 0.328,
+      "macro_precision": 0.413,
+      "macro_recall": 0.5082,
+      "macro_f1": 0.3195,
+      "weighted_precision": 0.5002,
+      "weighted_recall": 0.3279,
+      "weighted_f1": 0.2617,
+      "uar": 0.5082,
+      "total_samples": 1488,
+      "correct_samples": 488
+    },
+    "strengths": [
+      {
+        "label": "negative",
+        "precision": 0.4452,
+        "recall": 0.6292,
+        "f1": 0.5214,
+        "support": 445,
+        "tp": 280,
+        "fp": 349,
+        "fn": 165
+      },
+      {
+        "label": "positive",
+        "precision": 0.2005,
+        "recall": 0.8324,
+        "f1": 0.3232,
+        "support": 185,
+        "tp": 154,
+        "fp": 614,
+        "fn": 31
+      },
+      {
+        "label": "neutral",
+        "precision": 0.5934,
+        "recall": 0.0629,
+        "f1": 0.1138,
+        "support": 858,
+        "tp": 54,
+        "fp": 37,
+        "fn": 804
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "negative",
+        "precision": 0.4452,
+        "recall": 0.6292,
+        "f1": 0.5214,
+        "support": 445,
+        "tp": 280,
+        "fp": 349,
+        "fn": 165
+      },
+      {
+        "label": "positive",
+        "precision": 0.2005,
+        "recall": 0.8324,
+        "f1": 0.3232,
+        "support": 185,
+        "tp": 154,
+        "fp": 614,
+        "fn": 31
+      },
+      {
+        "label": "neutral",
+        "precision": 0.5934,
+        "recall": 0.0629,
+        "f1": 0.1138,
+        "support": 858,
+        "tp": 54,
+        "fp": 37,
+        "fn": 804
+      }
+    ]
+  },
+  "erlangshen_110m": {
+    "overall": {
+      "accuracy": 0.3179,
+      "macro_precision": 0.2011,
+      "macro_recall": 0.4912,
+      "macro_f1": 0.2819,
+      "weighted_precision": 0.143,
+      "weighted_recall": 0.3179,
+      "weighted_f1": 0.1955,
+      "uar": 0.4912,
+      "total_samples": 1488,
+      "correct_samples": 473
+    },
+    "strengths": [
+      {
+        "label": "negative",
+        "precision": 0.3889,
+        "recall": 0.7708,
+        "f1": 0.517,
+        "support": 445,
+        "tp": 343,
+        "fp": 539,
+        "fn": 102
+      },
+      {
+        "label": "positive",
+        "precision": 0.2145,
+        "recall": 0.7027,
+        "f1": 0.3287,
+        "support": 185,
+        "tp": 130,
+        "fp": 476,
+        "fn": 55
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "negative",
+        "precision": 0.3889,
+        "recall": 0.7708,
+        "f1": 0.517,
+        "support": 445,
+        "tp": 343,
+        "fp": 539,
+        "fn": 102
+      },
+      {
+        "label": "positive",
+        "precision": 0.2145,
+        "recall": 0.7027,
+        "f1": 0.3287,
+        "support": 185,
+        "tp": 130,
+        "fp": 476,
+        "fn": 55
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ]
+  },
+  "erlangshen_330m": {
+    "overall": {
+      "accuracy": 0.3159,
+      "macro_precision": 0.2031,
+      "macro_recall": 0.4995,
+      "macro_f1": 0.2832,
+      "weighted_precision": 0.1447,
+      "weighted_recall": 0.3159,
+      "weighted_f1": 0.1956,
+      "uar": 0.4995,
+      "total_samples": 1488,
+      "correct_samples": 470
+    },
+    "strengths": [
+      {
+        "label": "negative",
+        "precision": 0.3943,
+        "recall": 0.7416,
+        "f1": 0.5148,
+        "support": 445,
+        "tp": 330,
+        "fp": 507,
+        "fn": 115
+      },
+      {
+        "label": "positive",
+        "precision": 0.2151,
+        "recall": 0.7568,
+        "f1": 0.3349,
+        "support": 185,
+        "tp": 140,
+        "fp": 511,
+        "fn": 45
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "negative",
+        "precision": 0.3943,
+        "recall": 0.7416,
+        "f1": 0.5148,
+        "support": 445,
+        "tp": 330,
+        "fp": 507,
+        "fn": 115
+      },
+      {
+        "label": "positive",
+        "precision": 0.2151,
+        "recall": 0.7568,
+        "f1": 0.3349,
+        "support": 185,
+        "tp": 140,
+        "fp": 511,
+        "fn": 45
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ]
+  },
+  "wjl110": {
+    "overall": {
+      "accuracy": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "weighted_precision": 0.0,
+      "weighted_recall": 0.0,
+      "weighted_f1": 0.0,
+      "uar": 0.0,
+      "total_samples": 1488,
+      "correct_samples": 0
+    },
+    "strengths": [
+      {
+        "label": "label_0",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 200,
+        "fn": 0
+      },
+      {
+        "label": "label_1",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 437,
+        "fn": 0
+      },
+      {
+        "label": "label_2",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 851,
+        "fn": 0
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "negative",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 445,
+        "tp": 0,
+        "fp": 0,
+        "fn": 445
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      },
+      {
+        "label": "positive",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 185,
+        "tp": 0,
+        "fp": 0,
+        "fn": 185
+      }
+    ]
+  },
+  "uer_jd_binary": {
+    "overall": {
+      "accuracy": 0.2574,
+      "macro_precision": 0.1899,
+      "macro_recall": 0.448,
+      "macro_f1": 0.2435,
+      "weighted_precision": 0.1412,
+      "weighted_recall": 0.2574,
+      "weighted_f1": 0.1699,
+      "uar": 0.448,
+      "total_samples": 1488,
+      "correct_samples": 383
+    },
+    "strengths": [
+      {
+        "label": "negative",
+        "precision": 0.4028,
+        "recall": 0.5169,
+        "f1": 0.4528,
+        "support": 445,
+        "tp": 230,
+        "fp": 341,
+        "fn": 215
+      },
+      {
+        "label": "positive",
+        "precision": 0.1668,
+        "recall": 0.827,
+        "f1": 0.2777,
+        "support": 185,
+        "tp": 153,
+        "fp": 764,
+        "fn": 32
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "negative",
+        "precision": 0.4028,
+        "recall": 0.5169,
+        "f1": 0.4528,
+        "support": 445,
+        "tp": 230,
+        "fp": 341,
+        "fn": 215
+      },
+      {
+        "label": "positive",
+        "precision": 0.1668,
+        "recall": 0.827,
+        "f1": 0.2777,
+        "support": 185,
+        "tp": 153,
+        "fp": 764,
+        "fn": 32
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ]
+  },
+  "uer_dianping": {
+    "overall": {
+      "accuracy": 0.2964,
+      "macro_precision": 0.1784,
+      "macro_recall": 0.4219,
+      "macro_f1": 0.2508,
+      "weighted_precision": 0.1257,
+      "weighted_recall": 0.2964,
+      "weighted_f1": 0.1765,
+      "uar": 0.4219,
+      "total_samples": 1488,
+      "correct_samples": 441
+    },
+    "strengths": [
+      {
+        "label": "negative",
+        "precision": 0.3384,
+        "recall": 0.7955,
+        "f1": 0.4748,
+        "support": 445,
+        "tp": 354,
+        "fp": 692,
+        "fn": 91
+      },
+      {
+        "label": "positive",
+        "precision": 0.1968,
+        "recall": 0.4703,
+        "f1": 0.2775,
+        "support": 185,
+        "tp": 87,
+        "fp": 355,
+        "fn": 98
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "negative",
+        "precision": 0.3384,
+        "recall": 0.7955,
+        "f1": 0.4748,
+        "support": 445,
+        "tp": 354,
+        "fp": 692,
+        "fn": 91
+      },
+      {
+        "label": "positive",
+        "precision": 0.1968,
+        "recall": 0.4703,
+        "f1": 0.2775,
+        "support": 185,
+        "tp": 87,
+        "fp": 355,
+        "fn": 98
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 858,
+        "tp": 0,
+        "fp": 0,
+        "fn": 858
+      }
+    ]
+  },
+  "uer_jd_full": {
+    "overall": {
+      "accuracy": 0.3065,
+      "macro_precision": 0.4015,
+      "macro_recall": 0.454,
+      "macro_f1": 0.3086,
+      "weighted_precision": 0.5009,
+      "weighted_recall": 0.3065,
+      "weighted_f1": 0.2815,
+      "uar": 0.454,
+      "total_samples": 1488,
+      "correct_samples": 456
+    },
+    "strengths": [
+      {
+        "label": "negative",
+        "precision": 0.4119,
+        "recall": 0.4831,
+        "f1": 0.4447,
+        "support": 445,
+        "tp": 215,
+        "fp": 307,
+        "fn": 230
+      },
+      {
+        "label": "positive",
+        "precision": 0.1754,
+        "recall": 0.7622,
+        "f1": 0.2851,
+        "support": 185,
+        "tp": 141,
+        "fp": 663,
+        "fn": 44
+      },
+      {
+        "label": "neutral",
+        "precision": 0.6173,
+        "recall": 0.1166,
+        "f1": 0.1961,
+        "support": 858,
+        "tp": 100,
+        "fp": 62,
+        "fn": 758
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "negative",
+        "precision": 0.4119,
+        "recall": 0.4831,
+        "f1": 0.4447,
+        "support": 445,
+        "tp": 215,
+        "fp": 307,
+        "fn": 230
+      },
+      {
+        "label": "positive",
+        "precision": 0.1754,
+        "recall": 0.7622,
+        "f1": 0.2851,
+        "support": 185,
+        "tp": 141,
+        "fp": 663,
+        "fn": 44
+      },
+      {
+        "label": "neutral",
+        "precision": 0.6173,
+        "recall": 0.1166,
+        "f1": 0.1961,
+        "support": 858,
+        "tp": 100,
+        "fp": 62,
+        "fn": 758
+      }
+    ]
+  }
+}

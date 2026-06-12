@@ -1,0 +1,153 @@
+{
+  "per_class": {
+    "ang": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 1210,
+      "fn": 0
+    },
+    "angry": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 345,
+      "tp": 0,
+      "fp": 0,
+      "fn": 345
+    },
+    "hap": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 147,
+      "fn": 0
+    },
+    "happy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 177,
+      "tp": 0,
+      "fp": 0,
+      "fn": 177
+    },
+    "neu": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 126,
+      "fn": 0
+    },
+    "neutral": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 944,
+      "tp": 0,
+      "fp": 0,
+      "fn": 944
+    },
+    "sad": {
+      "precision": 0.3636,
+      "recall": 0.2979,
+      "f1": 0.3275,
+      "support": 94,
+      "tp": 28,
+      "fp": 49,
+      "fn": 66
+    }
+  },
+  "overall": {
+    "accuracy": 0.0179,
+    "macro_precision": 0.0519,
+    "macro_recall": 0.0426,
+    "macro_f1": 0.0468,
+    "weighted_precision": 0.0219,
+    "weighted_recall": 0.018,
+    "weighted_f1": 0.0197,
+    "uar": 0.0426,
+    "total_samples": 1560,
+    "correct_samples": 28
+  },
+  "confusion_matrix": {
+    "ang": {
+      "ang": 0,
+      "angry": 0,
+      "hap": 0,
+      "happy": 0,
+      "neu": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "angry": {
+      "ang": 328,
+      "angry": 0,
+      "hap": 9,
+      "happy": 0,
+      "neu": 7,
+      "neutral": 0,
+      "sad": 1
+    },
+    "hap": {
+      "ang": 0,
+      "angry": 0,
+      "hap": 0,
+      "happy": 0,
+      "neu": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "happy": {
+      "ang": 125,
+      "angry": 0,
+      "hap": 22,
+      "happy": 0,
+      "neu": 25,
+      "neutral": 0,
+      "sad": 5
+    },
+    "neu": {
+      "ang": 0,
+      "angry": 0,
+      "hap": 0,
+      "happy": 0,
+      "neu": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "neutral": {
+      "ang": 711,
+      "angry": 0,
+      "hap": 100,
+      "happy": 0,
+      "neu": 90,
+      "neutral": 0,
+      "sad": 43
+    },
+    "sad": {
+      "ang": 46,
+      "angry": 0,
+      "hap": 16,
+      "happy": 0,
+      "neu": 4,
+      "neutral": 0,
+      "sad": 28
+    }
+  },
+  "labels": [
+    "ang",
+    "angry",
+    "hap",
+    "happy",
+    "neu",
+    "neutral",
+    "sad"
+  ]
+}

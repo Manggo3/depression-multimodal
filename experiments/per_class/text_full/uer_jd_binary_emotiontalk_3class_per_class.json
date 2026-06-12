@@ -1,0 +1,105 @@
+{
+  "per_class": {
+    "negative": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 445,
+      "tp": 0,
+      "fp": 0,
+      "fn": 445
+    },
+    "negative (stars 1, 2 and 3)": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 571,
+      "fn": 0
+    },
+    "neutral": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 858,
+      "tp": 0,
+      "fp": 0,
+      "fn": 858
+    },
+    "positive": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 185,
+      "tp": 0,
+      "fp": 0,
+      "fn": 185
+    },
+    "positive (stars 4 and 5)": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 917,
+      "fn": 0
+    }
+  },
+  "overall": {
+    "accuracy": 0.0,
+    "macro_precision": 0.0,
+    "macro_recall": 0.0,
+    "macro_f1": 0.0,
+    "weighted_precision": 0.0,
+    "weighted_recall": 0.0,
+    "weighted_f1": 0.0,
+    "uar": 0.0,
+    "total_samples": 1488,
+    "correct_samples": 0
+  },
+  "confusion_matrix": {
+    "negative": {
+      "negative": 0,
+      "negative (stars 1, 2 and 3)": 230,
+      "neutral": 0,
+      "positive": 0,
+      "positive (stars 4 and 5)": 215
+    },
+    "negative (stars 1, 2 and 3)": {
+      "negative": 0,
+      "negative (stars 1, 2 and 3)": 0,
+      "neutral": 0,
+      "positive": 0,
+      "positive (stars 4 and 5)": 0
+    },
+    "neutral": {
+      "negative": 0,
+      "negative (stars 1, 2 and 3)": 309,
+      "neutral": 0,
+      "positive": 0,
+      "positive (stars 4 and 5)": 549
+    },
+    "positive": {
+      "negative": 0,
+      "negative (stars 1, 2 and 3)": 32,
+      "neutral": 0,
+      "positive": 0,
+      "positive (stars 4 and 5)": 153
+    },
+    "positive (stars 4 and 5)": {
+      "negative": 0,
+      "negative (stars 1, 2 and 3)": 0,
+      "neutral": 0,
+      "positive": 0,
+      "positive (stars 4 and 5)": 0
+    }
+  },
+  "labels": [
+    "negative",
+    "negative (stars 1, 2 and 3)",
+    "neutral",
+    "positive",
+    "positive (stars 4 and 5)"
+  ]
+}

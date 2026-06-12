@@ -1,0 +1,6 @@
+true\pred,Negative,Positive,negative,neutral,positive
+Negative,0,0,0,0,0
+Positive,0,0,0,0,0
+negative,343,102,0,0,0
+neutral,484,374,0,0,0
+positive,55,130,0,0,0
