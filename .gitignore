@@ -1,17 +1,5 @@
-# ===== 数据集（忽略原始数据，保留 manifest）=====
-datasets/**/raw/
-datasets/**/*.wav
-datasets/**/*.mp4
-datasets/**/*.bvh
-datasets/**/*.avi
-datasets/**/*.mov
-datasets/**/*.zip
-datasets/**/extracted_*/
-datasets/**/pose_sequences/
-datasets/**/hf_model_cache/
-datasets/**/archives/
-# 保留 manifests 目录
-!datasets/**/manifests/
+# ===== 数据集（忽略整个目录）=====
+datasets/
 
 # ===== 实验结果（保留结构和关键产物，忽略大文件）=====
 # 保留 CSV/MD/PNG 等分析产物
