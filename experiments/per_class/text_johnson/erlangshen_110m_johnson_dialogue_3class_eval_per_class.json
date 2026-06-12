@@ -1,0 +1,65 @@
+{
+  "per_class": {
+    "negative": {
+      "precision": 0.8867,
+      "recall": 0.8123,
+      "f1": 0.8479,
+      "support": 1417,
+      "tp": 1151,
+      "fp": 147,
+      "fn": 266
+    },
+    "neutral": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 705,
+      "tp": 0,
+      "fp": 0,
+      "fn": 705
+    },
+    "positive": {
+      "precision": 0.4032,
+      "recall": 0.9645,
+      "f1": 0.5687,
+      "support": 592,
+      "tp": 571,
+      "fp": 845,
+      "fn": 21
+    }
+  },
+  "overall": {
+    "accuracy": 0.6345,
+    "macro_precision": 0.43,
+    "macro_recall": 0.5923,
+    "macro_f1": 0.4722,
+    "weighted_precision": 0.5509,
+    "weighted_recall": 0.6345,
+    "weighted_f1": 0.5667,
+    "uar": 0.5923,
+    "total_samples": 2714,
+    "correct_samples": 1722
+  },
+  "confusion_matrix": {
+    "negative": {
+      "negative": 1151,
+      "neutral": 0,
+      "positive": 266
+    },
+    "neutral": {
+      "negative": 126,
+      "neutral": 0,
+      "positive": 579
+    },
+    "positive": {
+      "negative": 21,
+      "neutral": 0,
+      "positive": 571
+    }
+  },
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

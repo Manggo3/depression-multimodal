@@ -1,0 +1,4 @@
+label,precision,recall,f1,support,tp,fp,fn
+negative,0.8867,0.8123,0.8479,1417,1151,147,266
+neutral,0.0,0.0,0.0,705,0,0,705
+positive,0.4032,0.9645,0.5687,592,571,845,21
