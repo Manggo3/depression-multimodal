@@ -182,6 +182,42 @@ def benchmark_face_per_class(
         except Exception as e:
             print(f"Failed to load mo_thecreator_vit: {e}")
 
+    if "abhilash88" in models_to_load:
+        try:
+            from transformers import pipeline
+            pipe = pipeline("image-classification", model="abhilash88/face-emotion-detection")
+            available_models["abhilash88"] = {
+                "type": "transformers",
+                "pipeline": pipe,
+                "labels_map": {
+                    "LABEL_0": "neutral",
+                    "LABEL_1": "happy",
+                    "LABEL_2": "sad",
+                    "LABEL_3": "angry",
+                    "LABEL_4": "fear",
+                    "LABEL_5": "surprise",
+                    "LABEL_6": "disgust",
+                },
+            }
+        except Exception as e:
+            print(f"Failed to load abhilash88: {e}")
+
+    if "dwest1507" in models_to_load:
+        try:
+            from transformers import pipeline
+            pipe = pipeline("image-classification", model="dwest1507/emotion-detection-model")
+            available_models["dwest1507"] = {
+                "type": "transformers",
+                "pipeline": pipe,
+                "labels_map": {
+                    "angry": "angry", "disgust": "disgust", "fear": "fear",
+                    "happy": "happy", "sad": "sad", "surprise": "surprise",
+                    "neutral": "neutral",
+                },
+            }
+        except Exception as e:
+            print(f"Failed to load dwest1507: {e}")
+
     if models is None:
         models = list(available_models.keys())
 

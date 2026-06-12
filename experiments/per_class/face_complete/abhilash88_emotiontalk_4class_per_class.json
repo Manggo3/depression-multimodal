@@ -1,0 +1,273 @@
+{
+  "per_class": {
+    "angry": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 345,
+      "tp": 0,
+      "fp": 0,
+      "fn": 345
+    },
+    "happy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 177,
+      "tp": 0,
+      "fp": 0,
+      "fn": 177
+    },
+    "label_0": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 137,
+      "fn": 0
+    },
+    "label_1": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "label_2": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 81,
+      "fn": 0
+    },
+    "label_3": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 211,
+      "fn": 0
+    },
+    "label_4": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 183,
+      "fn": 0
+    },
+    "label_5": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 45,
+      "fn": 0
+    },
+    "label_6": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 902,
+      "fn": 0
+    },
+    "neutral": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 944,
+      "tp": 0,
+      "fp": 0,
+      "fn": 944
+    },
+    "sad": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 94,
+      "tp": 0,
+      "fp": 0,
+      "fn": 94
+    }
+  },
+  "overall": {
+    "accuracy": 0.0,
+    "macro_precision": 0.0,
+    "macro_recall": 0.0,
+    "macro_f1": 0.0,
+    "weighted_precision": 0.0,
+    "weighted_recall": 0.0,
+    "weighted_f1": 0.0,
+    "uar": 0.0,
+    "total_samples": 1560,
+    "correct_samples": 0
+  },
+  "confusion_matrix": {
+    "angry": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 44,
+      "label_1": 1,
+      "label_2": 43,
+      "label_3": 19,
+      "label_4": 86,
+      "label_5": 22,
+      "label_6": 130,
+      "neutral": 0,
+      "sad": 0
+    },
+    "happy": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 8,
+      "label_1": 0,
+      "label_2": 3,
+      "label_3": 104,
+      "label_4": 7,
+      "label_5": 3,
+      "label_6": 52,
+      "neutral": 0,
+      "sad": 0
+    },
+    "label_0": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 0,
+      "label_1": 0,
+      "label_2": 0,
+      "label_3": 0,
+      "label_4": 0,
+      "label_5": 0,
+      "label_6": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "label_1": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 0,
+      "label_1": 0,
+      "label_2": 0,
+      "label_3": 0,
+      "label_4": 0,
+      "label_5": 0,
+      "label_6": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "label_2": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 0,
+      "label_1": 0,
+      "label_2": 0,
+      "label_3": 0,
+      "label_4": 0,
+      "label_5": 0,
+      "label_6": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "label_3": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 0,
+      "label_1": 0,
+      "label_2": 0,
+      "label_3": 0,
+      "label_4": 0,
+      "label_5": 0,
+      "label_6": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "label_4": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 0,
+      "label_1": 0,
+      "label_2": 0,
+      "label_3": 0,
+      "label_4": 0,
+      "label_5": 0,
+      "label_6": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "label_5": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 0,
+      "label_1": 0,
+      "label_2": 0,
+      "label_3": 0,
+      "label_4": 0,
+      "label_5": 0,
+      "label_6": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "label_6": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 0,
+      "label_1": 0,
+      "label_2": 0,
+      "label_3": 0,
+      "label_4": 0,
+      "label_5": 0,
+      "label_6": 0,
+      "neutral": 0,
+      "sad": 0
+    },
+    "neutral": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 77,
+      "label_1": 0,
+      "label_2": 32,
+      "label_3": 82,
+      "label_4": 59,
+      "label_5": 20,
+      "label_6": 674,
+      "neutral": 0,
+      "sad": 0
+    },
+    "sad": {
+      "angry": 0,
+      "happy": 0,
+      "label_0": 8,
+      "label_1": 0,
+      "label_2": 3,
+      "label_3": 6,
+      "label_4": 31,
+      "label_5": 0,
+      "label_6": 46,
+      "neutral": 0,
+      "sad": 0
+    }
+  },
+  "labels": [
+    "angry",
+    "happy",
+    "label_0",
+    "label_1",
+    "label_2",
+    "label_3",
+    "label_4",
+    "label_5",
+    "label_6",
+    "neutral",
+    "sad"
+  ]
+}

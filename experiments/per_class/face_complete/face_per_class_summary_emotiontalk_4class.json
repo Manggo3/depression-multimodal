@@ -1,0 +1,80 @@
+{
+  "abhilash88": {
+    "overall": {
+      "accuracy": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "weighted_precision": 0.0,
+      "weighted_recall": 0.0,
+      "weighted_f1": 0.0,
+      "uar": 0.0,
+      "total_samples": 1560,
+      "correct_samples": 0
+    },
+    "strengths": [
+      {
+        "label": "angry",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 345,
+        "tp": 0,
+        "fp": 0,
+        "fn": 345
+      },
+      {
+        "label": "happy",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 177,
+        "tp": 0,
+        "fp": 0,
+        "fn": 177
+      },
+      {
+        "label": "label_0",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 137,
+        "fn": 0
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "label_6",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 902,
+        "fn": 0
+      },
+      {
+        "label": "neutral",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 944,
+        "tp": 0,
+        "fp": 0,
+        "fn": 944
+      },
+      {
+        "label": "sad",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 94,
+        "tp": 0,
+        "fp": 0,
+        "fn": 94
+      }
+    ]
+  }
+}
