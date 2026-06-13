@@ -1,40 +1,13 @@
 {
   "per_class": {
-    "label_0": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "support": 0,
-      "tp": 0,
-      "fp": 200,
-      "fn": 0
-    },
-    "label_1": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "support": 0,
-      "tp": 0,
-      "fp": 437,
-      "fn": 0
-    },
-    "label_2": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "support": 0,
-      "tp": 0,
-      "fp": 851,
-      "fn": 0
-    },
     "negative": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
+      "precision": 0.3307,
+      "recall": 0.9573,
+      "f1": 0.4916,
       "support": 445,
-      "tp": 0,
-      "fp": 0,
-      "fn": 445
+      "tp": 426,
+      "fp": 862,
+      "fn": 19
     },
     "neutral": {
       "precision": 0.0,
@@ -46,81 +19,45 @@
       "fn": 858
     },
     "positive": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
+      "precision": 0.235,
+      "recall": 0.2541,
+      "f1": 0.2442,
       "support": 185,
-      "tp": 0,
-      "fp": 0,
-      "fn": 185
+      "tp": 47,
+      "fp": 153,
+      "fn": 138
     }
   },
   "overall": {
-    "accuracy": 0.0,
-    "macro_precision": 0.0,
-    "macro_recall": 0.0,
-    "macro_f1": 0.0,
-    "weighted_precision": 0.0,
-    "weighted_recall": 0.0,
-    "weighted_f1": 0.0,
-    "uar": 0.0,
+    "accuracy": 0.3179,
+    "macro_precision": 0.1886,
+    "macro_recall": 0.4038,
+    "macro_f1": 0.2453,
+    "weighted_precision": 0.1281,
+    "weighted_recall": 0.3179,
+    "weighted_f1": 0.1774,
+    "uar": 0.4038,
     "total_samples": 1488,
-    "correct_samples": 0
+    "correct_samples": 473
   },
   "confusion_matrix": {
-    "label_0": {
-      "label_0": 0,
-      "label_1": 0,
-      "label_2": 0,
-      "negative": 0,
-      "neutral": 0,
-      "positive": 0
-    },
-    "label_1": {
-      "label_0": 0,
-      "label_1": 0,
-      "label_2": 0,
-      "negative": 0,
-      "neutral": 0,
-      "positive": 0
-    },
-    "label_2": {
-      "label_0": 0,
-      "label_1": 0,
-      "label_2": 0,
-      "negative": 0,
-      "neutral": 0,
-      "positive": 0
-    },
     "negative": {
-      "label_0": 19,
-      "label_1": 196,
-      "label_2": 230,
-      "negative": 0,
+      "negative": 426,
       "neutral": 0,
-      "positive": 0
+      "positive": 19
     },
     "neutral": {
-      "label_0": 134,
-      "label_1": 214,
-      "label_2": 510,
-      "negative": 0,
+      "negative": 724,
       "neutral": 0,
-      "positive": 0
+      "positive": 134
     },
     "positive": {
-      "label_0": 47,
-      "label_1": 27,
-      "label_2": 111,
-      "negative": 0,
+      "negative": 138,
       "neutral": 0,
-      "positive": 0
+      "positive": 47
     }
   },
   "labels": [
-    "label_0",
-    "label_1",
-    "label_2",
     "negative",
     "neutral",
     "positive"

@@ -190,13 +190,13 @@ def benchmark_face_per_class(
                 "type": "transformers",
                 "pipeline": pipe,
                 "labels_map": {
-                    "LABEL_0": "neutral",
-                    "LABEL_1": "happy",
-                    "LABEL_2": "sad",
-                    "LABEL_3": "angry",
-                    "LABEL_4": "fear",
-                    "LABEL_5": "surprise",
-                    "LABEL_6": "disgust",
+                    "LABEL_0": "angry",     # Angry
+                    "LABEL_1": "disgust",   # Disgust
+                    "LABEL_2": "fear",      # Fear
+                    "LABEL_3": "happy",     # Happy
+                    "LABEL_4": "sad",       # Sad
+                    "LABEL_5": "surprise",  # Surprise
+                    "LABEL_6": "neutral",   # Neutral
                 },
             }
         except Exception as e:

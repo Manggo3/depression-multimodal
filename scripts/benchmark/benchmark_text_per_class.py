@@ -60,11 +60,11 @@ def normalize_text_label(label: str, model_name: str) -> str:
         "Neutral": "neutral",
     }
 
-    # WJL110 标签映射
+    # WJL110 标签映射 (基于模型官方定义: https://huggingface.co/WJL110/emotion-classifier)
     wjl110_map = {
-        "label_0": "negative",
-        "label_1": "neutral",
-        "label_2": "positive",
+        "LABEL_0": "positive",  # 快乐
+        "LABEL_1": "negative",  # 愤怒
+        "LABEL_2": "negative",  # 悲伤
     }
 
     # UER JD Binary 标签映射
