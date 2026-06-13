@@ -1,79 +1,235 @@
 {
-  "trpakov_vit": {
+  "onnx_fer_resnet18": {
     "overall": {
-      "accuracy": 0.6483,
-      "macro_precision": 0.643,
-      "macro_recall": 0.6261,
-      "macro_f1": 0.6303,
-      "weighted_precision": 0.6635,
-      "weighted_recall": 0.6483,
-      "weighted_f1": 0.6511,
-      "uar": 0.6261,
-      "total_samples": 3574,
-      "correct_samples": 2317
+      "accuracy": 0.6422,
+      "macro_precision": 0.6611,
+      "macro_recall": 0.608,
+      "macro_f1": 0.6264,
+      "weighted_precision": 0.6548,
+      "weighted_recall": 0.6423,
+      "weighted_f1": 0.6447,
+      "uar": 0.608,
+      "total_samples": 3589,
+      "correct_samples": 2305
     },
     "strengths": [
       {
         "label": "happy",
-        "precision": 0.8829,
-        "recall": 0.8453,
-        "f1": 0.8637,
-        "support": 892,
-        "tp": 754,
-        "fp": 100,
-        "fn": 138
+        "precision": 0.8658,
+        "recall": 0.8291,
+        "f1": 0.847,
+        "support": 895,
+        "tp": 742,
+        "fp": 115,
+        "fn": 153
       },
       {
         "label": "surprise",
-        "precision": 0.8261,
-        "recall": 0.6884,
-        "f1": 0.751,
-        "support": 414,
-        "tp": 285,
+        "precision": 0.8408,
+        "recall": 0.7639,
+        "f1": 0.8005,
+        "support": 415,
+        "tp": 317,
         "fp": 60,
-        "fn": 129
+        "fn": 98
       },
       {
         "label": "disgust",
-        "precision": 0.614,
-        "recall": 0.625,
-        "f1": 0.6195,
+        "precision": 0.7941,
+        "recall": 0.4821,
+        "f1": 0.6,
         "support": 56,
-        "tp": 35,
-        "fp": 22,
-        "fn": 21
+        "tp": 27,
+        "fp": 7,
+        "fn": 29
       }
     ],
     "weaknesses": [
       {
         "label": "sad",
-        "precision": 0.4989,
-        "recall": 0.6821,
-        "f1": 0.5763,
-        "support": 648,
-        "tp": 442,
-        "fp": 444,
-        "fn": 206
+        "precision": 0.4871,
+        "recall": 0.6386,
+        "f1": 0.5527,
+        "support": 653,
+        "tp": 417,
+        "fp": 439,
+        "fn": 236
       },
       {
         "label": "neutral",
-        "precision": 0.6463,
-        "recall": 0.5083,
-        "f1": 0.569,
-        "support": 604,
-        "tp": 307,
-        "fp": 168,
-        "fn": 297
+        "precision": 0.598,
+        "recall": 0.4876,
+        "f1": 0.5372,
+        "support": 607,
+        "tp": 296,
+        "fp": 199,
+        "fn": 311
       },
       {
         "label": "fear",
-        "precision": 0.4635,
-        "recall": 0.4476,
-        "f1": 0.4554,
+        "precision": 0.4895,
+        "recall": 0.4698,
+        "f1": 0.4794,
         "support": 496,
-        "tp": 222,
-        "fp": 257,
-        "fn": 274
+        "tp": 233,
+        "fp": 243,
+        "fn": 263
+      }
+    ]
+  },
+  "abhilash88": {
+    "overall": {
+      "accuracy": 0.6868,
+      "macro_precision": 0.6907,
+      "macro_recall": 0.6499,
+      "macro_f1": 0.6637,
+      "weighted_precision": 0.6984,
+      "weighted_recall": 0.6868,
+      "weighted_f1": 0.6882,
+      "uar": 0.6499,
+      "total_samples": 3589,
+      "correct_samples": 2465
+    },
+    "strengths": [
+      {
+        "label": "happy",
+        "precision": 0.9014,
+        "recall": 0.838,
+        "f1": 0.8686,
+        "support": 895,
+        "tp": 750,
+        "fp": 82,
+        "fn": 145
+      },
+      {
+        "label": "surprise",
+        "precision": 0.8186,
+        "recall": 0.8265,
+        "f1": 0.8225,
+        "support": 415,
+        "tp": 343,
+        "fp": 76,
+        "fn": 72
+      },
+      {
+        "label": "neutral",
+        "precision": 0.6754,
+        "recall": 0.5964,
+        "f1": 0.6334,
+        "support": 607,
+        "tp": 362,
+        "fp": 174,
+        "fn": 245
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "sad",
+        "precision": 0.5229,
+        "recall": 0.7167,
+        "f1": 0.6047,
+        "support": 653,
+        "tp": 468,
+        "fp": 427,
+        "fn": 185
+      },
+      {
+        "label": "disgust",
+        "precision": 0.7368,
+        "recall": 0.5,
+        "f1": 0.5957,
+        "support": 56,
+        "tp": 28,
+        "fp": 10,
+        "fn": 28
+      },
+      {
+        "label": "fear",
+        "precision": 0.562,
+        "recall": 0.4657,
+        "f1": 0.5094,
+        "support": 496,
+        "tp": 231,
+        "fp": 180,
+        "fn": 265
+      }
+    ]
+  },
+  "mo_thecreator_vit": {
+    "overall": {
+      "accuracy": 0.7977,
+      "macro_precision": 0.6906,
+      "macro_recall": 0.6827,
+      "macro_f1": 0.6862,
+      "weighted_precision": 0.7964,
+      "weighted_recall": 0.7977,
+      "weighted_f1": 0.7968,
+      "uar": 0.6827,
+      "total_samples": 3589,
+      "correct_samples": 2863
+    },
+    "strengths": [
+      {
+        "label": "happy",
+        "precision": 0.9749,
+        "recall": 0.9553,
+        "f1": 0.965,
+        "support": 895,
+        "tp": 855,
+        "fp": 22,
+        "fn": 40
+      },
+      {
+        "label": "surprise",
+        "precision": 0.9578,
+        "recall": 0.9301,
+        "f1": 0.9438,
+        "support": 415,
+        "tp": 386,
+        "fp": 17,
+        "fn": 29
+      },
+      {
+        "label": "disgust",
+        "precision": 0.9804,
+        "recall": 0.8929,
+        "f1": 0.9346,
+        "support": 56,
+        "tp": 50,
+        "fp": 1,
+        "fn": 6
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "fear",
+        "precision": 0.8382,
+        "recall": 0.877,
+        "f1": 0.8571,
+        "support": 496,
+        "tp": 435,
+        "fp": 84,
+        "fn": 61
+      },
+      {
+        "label": "anger",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "tp": 0,
+        "fp": 457,
+        "fn": 0
+      },
+      {
+        "label": "angry",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 467,
+        "tp": 0,
+        "fp": 0,
+        "fn": 467
       }
     ]
   }

@@ -82,7 +82,7 @@ def build_transformers_pipeline(model_id: str):
     local_snapshot = resolve_hf_snapshot_dir(model_id)
     if local_snapshot is not None:
         print(f"Using local Hugging Face snapshot for {model_id}: {local_snapshot}")
-        return pipeline("image-classification", model=str(local_snapshot), local_files_only=True)
+        return pipeline("image-classification", model=str(local_snapshot))
 
     # Avoid long proxy retry loops when the model is not cached locally.
     if os.environ.get("HF_HUB_OFFLINE") == "1":
@@ -119,16 +119,20 @@ def benchmark_face_per_class(
     dataset_name = manifest_path.stem.replace("face_", "").replace("_test", "").replace("_train", "").replace("_val", "").replace("_1f", "")
 
     # 加载人脸检测器（DNN 检测器效果更好）
-    try:
-        import shutil, tempfile
-        tmp_dir = Path(tempfile.mkdtemp(prefix="face_det_"))
-        shutil.copy2("src/face/deploy.prototxt", tmp_dir / "deploy.prototxt")
-        shutil.copy2("src/face/res10_300x300_ssd_iter_140000.caffemodel", tmp_dir / "res10.caffemodel")
-        detector = cv2.dnn.readNetFromCaffe(str(tmp_dir / "deploy.prototxt"), str(tmp_dir / "res10.caffemodel"))
-        print("Using DNN face detector")
-    except Exception as e:
-        print(f"DNN detector failed ({e}), falling back to Haar")
-        detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    detector = None
+    if "fer2013" not in dataset_name.lower():
+        try:
+            import shutil, tempfile
+            tmp_dir = Path(tempfile.mkdtemp(prefix="face_det_"))
+            shutil.copy2("src/face/deploy.prototxt", tmp_dir / "deploy.prototxt")
+            shutil.copy2("src/face/res10_300x300_ssd_iter_140000.caffemodel", tmp_dir / "res10.caffemodel")
+            detector = cv2.dnn.readNetFromCaffe(str(tmp_dir / "deploy.prototxt"), str(tmp_dir / "res10.caffemodel"))
+            print("Using DNN face detector")
+        except Exception as e:
+            print(f"DNN detector failed ({e}), falling back to Haar")
+            detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    else:
+        print("FER2013 dataset detected, skipping face detection")
 
     # 加载模型
     available_models = {}
@@ -139,8 +143,11 @@ def benchmark_face_per_class(
     if "onnx_fer_resnet18" in models_to_load:
         try:
             import onnxruntime as ort
+            onnx_path = Path("src/face/fer_resnet18.onnx")
+            if not onnx_path.exists():
+                onnx_path = Path(__file__).parent.parent.parent / "src" / "face" / "fer_resnet18.onnx"
             session = ort.InferenceSession(
-                str(Path("src/face/fer_resnet18.onnx").resolve()),
+                str(onnx_path),
                 providers=["CPUExecutionProvider"]
             )
             available_models["onnx_fer_resnet18"] = {
@@ -262,12 +269,17 @@ def benchmark_face_per_class(
                 if frame is None:
                     continue
 
-                face_box = detect_face(detector, frame)
-                if face_box is None:
-                    continue
-
-                x, y, w, h = face_box
-                roi = frame[y:y+h, x:x+w]
+                # 对于 FER2013 数据集（48x48 图片），跳过人脸检测，直接使用整张图片
+                if frame.shape[0] <= 64 and frame.shape[1] <= 64:
+                    roi = frame
+                elif detector is not None:
+                    face_box = detect_face(detector, frame)
+                    if face_box is None:
+                        continue
+                    x, y, w, h = face_box
+                    roi = frame[y:y+h, x:x+w]
+                else:
+                    roi = frame
 
                 if model_info["type"] == "onnx":
                     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
