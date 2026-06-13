@@ -5,7 +5,7 @@
 import argparse
 import csv
 import json
-import time
+import os
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -56,6 +56,42 @@ def detect_face(detector, frame) -> Optional[Tuple[int, int, int, int]]:
                 best = (x1, y1, x2 - x1, y2 - y1)  # 转换为 (x, y, w, h)
                 best_conf = c
         return best
+
+
+def resolve_hf_snapshot_dir(model_id: str) -> Optional[Path]:
+    """Resolve a locally cached Hugging Face snapshot directory for offline runs."""
+    cache_root = Path.home() / ".cache" / "huggingface" / "hub"
+    repo_dir = cache_root / f"models--{model_id.replace('/', '--')}"
+    refs_main = repo_dir / "refs" / "main"
+    snapshots_dir = repo_dir / "snapshots"
+    if not refs_main.exists() or not snapshots_dir.exists():
+        return None
+
+    commit_hash = refs_main.read_text(encoding="utf-8").strip()
+    if not commit_hash:
+        return None
+
+    snapshot_dir = snapshots_dir / commit_hash
+    return snapshot_dir if snapshot_dir.exists() else None
+
+
+def build_transformers_pipeline(model_id: str):
+    """Load a transformers image pipeline, preferring a local cached snapshot."""
+    from transformers import pipeline
+
+    local_snapshot = resolve_hf_snapshot_dir(model_id)
+    if local_snapshot is not None:
+        print(f"Using local Hugging Face snapshot for {model_id}: {local_snapshot}")
+        return pipeline("image-classification", model=str(local_snapshot), local_files_only=True)
+
+    # Avoid long proxy retry loops when the model is not cached locally.
+    if os.environ.get("HF_HUB_OFFLINE") == "1":
+        raise RuntimeError(f"No local snapshot found for {model_id} while HF_HUB_OFFLINE=1.")
+
+    raise RuntimeError(
+        f"No local snapshot found for {model_id}. "
+        "This environment cannot currently reach Hugging Face, so download the model first."
+    )
 
 
 def benchmark_face_per_class(
@@ -152,8 +188,7 @@ def benchmark_face_per_class(
 
     if "trpakov_vit" in models_to_load:
         try:
-            from transformers import pipeline
-            pipe = pipeline("image-classification", model="trpakov/vit-face-expression")
+            pipe = build_transformers_pipeline("trpakov/vit-face-expression")
             available_models["trpakov_vit"] = {
                 "type": "transformers",
                 "pipeline": pipe,
@@ -168,8 +203,7 @@ def benchmark_face_per_class(
 
     if "mo_thecreator_vit" in models_to_load:
         try:
-            from transformers import pipeline
-            pipe = pipeline("image-classification", model="mo-thecreator/vit-Facial-Expression-Recognition")
+            pipe = build_transformers_pipeline("mo-thecreator/vit-Facial-Expression-Recognition")
             available_models["mo_thecreator_vit"] = {
                 "type": "transformers",
                 "pipeline": pipe,
@@ -184,8 +218,7 @@ def benchmark_face_per_class(
 
     if "abhilash88" in models_to_load:
         try:
-            from transformers import pipeline
-            pipe = pipeline("image-classification", model="abhilash88/face-emotion-detection")
+            pipe = build_transformers_pipeline("abhilash88/face-emotion-detection")
             available_models["abhilash88"] = {
                 "type": "transformers",
                 "pipeline": pipe,
@@ -204,8 +237,7 @@ def benchmark_face_per_class(
 
     if "dwest1507" in models_to_load:
         try:
-            from transformers import pipeline
-            pipe = pipeline("image-classification", model="dwest1507/emotion-detection-model")
+            pipe = build_transformers_pipeline("dwest1507/emotion-detection-model")
             available_models["dwest1507"] = {
                 "type": "transformers",
                 "pipeline": pipe,

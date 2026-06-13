@@ -1,1 +1,80 @@
-{}
+{
+  "sensevoice_small": {
+    "overall": {
+      "accuracy": 0.507,
+      "macro_precision": 0.8131,
+      "macro_recall": 0.5231,
+      "macro_f1": 0.5067,
+      "weighted_precision": 0.8442,
+      "weighted_recall": 0.507,
+      "weighted_f1": 0.5217,
+      "uar": 0.5231,
+      "total_samples": 359,
+      "correct_samples": 182
+    },
+    "strengths": [
+      {
+        "label": "angry",
+        "precision": 1.0,
+        "recall": 0.513,
+        "f1": 0.6782,
+        "support": 115,
+        "tp": 59,
+        "fp": 0,
+        "fn": 56
+      },
+      {
+        "label": "sad",
+        "precision": 1.0,
+        "recall": 0.3293,
+        "f1": 0.4954,
+        "support": 82,
+        "tp": 27,
+        "fp": 0,
+        "fn": 55
+      },
+      {
+        "label": "neutral",
+        "precision": 0.296,
+        "recall": 1.0,
+        "f1": 0.4568,
+        "support": 74,
+        "tp": 74,
+        "fp": 176,
+        "fn": 0
+      }
+    ],
+    "weaknesses": [
+      {
+        "label": "sad",
+        "precision": 1.0,
+        "recall": 0.3293,
+        "f1": 0.4954,
+        "support": 82,
+        "tp": 27,
+        "fp": 0,
+        "fn": 55
+      },
+      {
+        "label": "neutral",
+        "precision": 0.296,
+        "recall": 1.0,
+        "f1": 0.4568,
+        "support": 74,
+        "tp": 74,
+        "fp": 176,
+        "fn": 0
+      },
+      {
+        "label": "happy",
+        "precision": 0.9565,
+        "recall": 0.25,
+        "f1": 0.3964,
+        "support": 88,
+        "tp": 22,
+        "fp": 1,
+        "fn": 66
+      }
+    ]
+  }
+}
