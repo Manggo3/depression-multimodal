@@ -529,6 +529,13 @@ _ERLANGSHEN_LABELS = {
     "neutral": "中性",
 }
 
+# WJL110 label mapping (基于模型官方定义: https://huggingface.co/WJL110/emotion-classifier)
+_WJL110_LABELS = {
+    "LABEL_0": "快乐",    # 快乐
+    "LABEL_1": "愤怒",    # 愤怒
+    "LABEL_2": "悲伤",    # 悲伤
+}
+
 
 def predict_text_all(text):
     """Run all text models on text, return {model: {label, conf, probs}}."""
@@ -557,6 +564,8 @@ def predict_text_all(text):
                 label_map = _CHINESE_EMOTION_LABELS
             elif name == "Erlangshen-110M":
                 label_map = _ERLANGSHEN_LABELS
+            elif name == "WJL110":
+                label_map = _WJL110_LABELS
             else:
                 label_map = {}
 
