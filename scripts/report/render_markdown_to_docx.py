@@ -74,6 +74,11 @@ def split_row(s: str) -> list[str]:
     return [c.strip() for c in s.strip().strip("|").split("|")]
 
 
+def is_separator_row(cells: list[str]) -> bool:
+    """Check if a row of cells is a table separator row (e.g. |---|---|)."""
+    return all(re.match(r'^:?-+:?$', cell.strip()) is not None for cell in cells if cell.strip())
+
+
 def add_heading(doc: Document, text: str, level: int) -> None:
     size_map = {1: 18, 2: 15, 3: 13, 4: 12}
     before_map = {1: 10, 2: 10, 3: 8, 4: 6}
@@ -137,7 +142,7 @@ def render(md_path: Path, out_path: Path, image_path: Path | None = None) -> Non
             while idx < len(lines) and is_table_line(lines[idx].strip()):
                 rows.append(lines[idx].strip())
                 idx += 1
-            if len(rows) >= 2 and set(split_row(rows[1])) <= {":---", "---:", ":---:", "---"}:
+            if len(rows) >= 2 and is_separator_row(split_row(rows[1])):
                 header = split_row(rows[0])
                 body = [split_row(r) for r in rows[2:]]
                 table = doc.add_table(rows=1, cols=len(header))
