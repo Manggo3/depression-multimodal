@@ -510,16 +510,16 @@ def load_all_text_models():
 
 
 # Chinese-Emotion label mapping (LABEL_0 -> Chinese emotion name)
-# Based on the model's training data (7 emotions + neutral)
+# Based on the model's official definition: https://huggingface.co/Johnson8187/Chinese-Emotion
 _CHINESE_EMOTION_LABELS = {
-    "LABEL_0": "喜悦",    # Joy
-    "LABEL_1": "愤怒",    # Anger
-    "LABEL_2": "悲伤",    # Sadness
-    "LABEL_3": "恐惧",    # Fear
-    "LABEL_4": "厌恶",    # Disgust
-    "LABEL_5": "惊讶",    # Surprise
-    "LABEL_6": "中性",    # Neutral
-    "LABEL_7": "其他",    # Other
+    "LABEL_0": "平淡",    # Neutral tone
+    "LABEL_1": "关切",    # Concerned tone
+    "LABEL_2": "开心",    # Happy tone
+    "LABEL_3": "愤怒",    # Angry tone
+    "LABEL_4": "悲伤",    # Sad tone
+    "LABEL_5": "疑问",    # Questioning tone
+    "LABEL_6": "惊奇",    # Surprised tone
+    "LABEL_7": "厌恶",    # Disgusted tone
 }
 
 # Erlangshen label mapping

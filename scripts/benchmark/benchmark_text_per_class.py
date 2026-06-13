@@ -41,16 +41,16 @@ def normalize_text_label(label: str, model_name: str) -> str:
     """
     label = label.strip()
 
-    # Chinese-Emotion 标签映射
+    # Chinese-Emotion 标签映射 (基于模型官方定义: https://huggingface.co/Johnson8187/Chinese-Emotion)
     chinese_emotion_map = {
-        "LABEL_0": "positive",  # 喜悦
-        "LABEL_1": "negative",  # 愤怒
-        "LABEL_2": "positive",  # 喜悦（高置信度）
-        "LABEL_3": "negative",  # 悲伤
-        "LABEL_4": "negative",  # 恐惧
-        "LABEL_5": "negative",  # 厌恶
-        "LABEL_6": "neutral",   # 中性
-        "LABEL_7": "neutral",   # 其他
+        "LABEL_0": "neutral",   # 平淡語氣 (Neutral tone)
+        "LABEL_1": "neutral",   # 關切語調 (Concerned tone)
+        "LABEL_2": "positive",  # 開心語調 (Happy tone)
+        "LABEL_3": "negative",  # 憤怒語調 (Angry tone)
+        "LABEL_4": "negative",  # 悲傷語調 (Sad tone)
+        "LABEL_5": "neutral",   # 疑問語調 (Questioning tone)
+        "LABEL_6": "neutral",   # 驚奇語調 (Surprised tone)
+        "LABEL_7": "negative",  # 厭惡語調 (Disgusted tone)
     }
 
     # Erlangshen 标签映射（大写→小写）
