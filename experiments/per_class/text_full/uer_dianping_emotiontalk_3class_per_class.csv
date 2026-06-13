@@ -1,6 +1,0 @@
-label,precision,recall,f1,support,tp,fp,fn
-negative,0.0,0.0,0.0,445,0,0,445
-negative (stars 1, 2 and 3),0.0,0.0,0.0,0,0,1046,0
-neutral,0.0,0.0,0.0,858,0,0,858
-positive,0.0,0.0,0.0,185,0,0,185
-positive (stars 4 and 5),0.0,0.0,0.0,0,0,442,0

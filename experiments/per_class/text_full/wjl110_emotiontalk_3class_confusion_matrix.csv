@@ -1,7 +1,0 @@
-true\pred,label_0,label_1,label_2,negative,neutral,positive
-label_0,0,0,0,0,0,0
-label_1,0,0,0,0,0,0
-label_2,0,0,0,0,0,0
-negative,19,196,230,0,0,0
-neutral,134,214,510,0,0,0
-positive,47,27,111,0,0,0
