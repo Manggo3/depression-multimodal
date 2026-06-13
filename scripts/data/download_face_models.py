@@ -7,8 +7,7 @@ from transformers import AutoModel, AutoTokenizer
 
 models = [
     'trpakov/vit-face-expression',
-    'mo-thecreator/vit-Facial-Expression-Recognition',
-    'dwest1507/emotion-detection-model'
+    'mo-thecreator/vit-Facial-Expression-Recognition'
 ]
 
 for m in models:

@@ -235,21 +235,6 @@ def benchmark_face_per_class(
         except Exception as e:
             print(f"Failed to load abhilash88: {e}")
 
-    if "dwest1507" in models_to_load:
-        try:
-            pipe = build_transformers_pipeline("dwest1507/emotion-detection-model")
-            available_models["dwest1507"] = {
-                "type": "transformers",
-                "pipeline": pipe,
-                "labels_map": {
-                    "angry": "angry", "disgust": "disgust", "fear": "fear",
-                    "happy": "happy", "sad": "sad", "surprise": "surprise",
-                    "neutral": "neutral",
-                },
-            }
-        except Exception as e:
-            print(f"Failed to load dwest1507: {e}")
-
     if models is None:
         models = list(available_models.keys())
 
