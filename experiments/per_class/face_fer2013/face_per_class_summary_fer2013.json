@@ -157,16 +157,16 @@
   },
   "mo_thecreator_vit": {
     "overall": {
-      "accuracy": 0.7977,
-      "macro_precision": 0.6906,
-      "macro_recall": 0.6827,
-      "macro_f1": 0.6862,
+      "accuracy": 0.9373,
+      "macro_precision": 0.9503,
+      "macro_recall": 0.9268,
+      "macro_f1": 0.9379,
       "weighted_precision": 0.7964,
       "weighted_recall": 0.7977,
       "weighted_f1": 0.7968,
-      "uar": 0.6827,
-      "total_samples": 3589,
-      "correct_samples": 2863
+      "uar": 0.9268,
+      "total_samples": 2329,
+      "correct_samples": 2183
     },
     "strengths": [
       {
@@ -212,24 +212,14 @@
         "fn": 61
       },
       {
-        "label": "anger",
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "support": 0,
-        "tp": 0,
-        "fp": 457,
-        "fn": 0
-      },
-      {
         "label": "angry",
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
+        "precision": 1.0,
+        "recall": 0.9786,
+        "f1": 0.9892,
         "support": 467,
-        "tp": 0,
+        "tp": 457,
         "fp": 0,
-        "fn": 467
+        "fn": 10
       }
     ]
   }

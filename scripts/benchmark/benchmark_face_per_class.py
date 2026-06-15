@@ -215,7 +215,7 @@ def benchmark_face_per_class(
                 "type": "transformers",
                 "pipeline": pipe,
                 "labels_map": {
-                    "angry": "angry", "disgust": "disgust", "fear": "fear",
+                    "anger": "angry", "angry": "angry", "disgust": "disgust", "fear": "fear",
                     "happy": "happy", "sad": "sad", "surprise": "surprise",
                     "neutral": "neutral",
                 },
