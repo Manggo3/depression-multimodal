@@ -155,6 +155,34 @@ def load_all_face_models():
     except (ImportError, Exception):
         pass  # Silently skip if not available
 
+    # mo_thecreator_vit (推荐模型)
+    try:
+        from transformers import pipeline as hf_pipeline
+        _face_models["mo_thecreator_vit"] = {
+            "detector": detector,
+            "pipeline": hf_pipeline("image-classification", model="mo-thecreator/vit-Facial-Expression-Recognition"),
+            "labels_map": {
+                "angry": "angry", "anger": "angry", "disgust": "disgust", "fear": "fear",
+                "happy": "happy", "sad": "sad", "surprise": "surprise", "neutral": "neutral",
+            },
+        }
+    except Exception:
+        pass  # Silently skip if not available
+
+    # trpakov_vit (备选推荐模型)
+    try:
+        from transformers import pipeline as hf_pipeline
+        _face_models["trpakov_vit"] = {
+            "detector": detector,
+            "pipeline": hf_pipeline("image-classification", model="trpakov/vit-face-expression"),
+            "labels_map": {
+                "angry": "angry", "disgust": "disgust", "fear": "fear",
+                "happy": "happy", "sad": "sad", "surprise": "surprise", "neutral": "neutral",
+            },
+        }
+    except Exception:
+        pass  # Silently skip if not available
+
     return len(_face_models)
 
 
@@ -292,6 +320,59 @@ def predict_face_all(frame):
                     }
         except Exception as e:
             results["fer_default"] = {"label": "error", "conf": 0, "probs": {}}
+
+    # mo_thecreator_vit (推荐模型)
+    m = _face_models.get("mo_thecreator_vit")
+    if m:
+        try:
+            from PIL import Image
+            rgb = cv2.cvtColor(roi, cv2.COLOR_BGR2RGB)
+            pil_img = Image.fromarray(rgb)
+            result = m["pipeline"](pil_img)
+            if isinstance(result, list) and result:
+                pred = result[0]
+                label_raw = pred.get("label", "unknown").lower()
+                label = m["labels_map"].get(label_raw, label_raw)
+                conf = float(pred.get("score", 0))
+                all_labels = ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"]
+                # Build probs from all results
+                probs = {}
+                for r in result:
+                    l = m["labels_map"].get(r["label"].lower(), r["label"].lower())
+                    probs[l] = round(float(r.get("score", 0)), 4)
+                results["mo_thecreator_vit"] = {
+                    "label": label,
+                    "conf": conf,
+                    "probs": probs,
+                }
+        except Exception as e:
+            results["mo_thecreator_vit"] = {"label": "error", "conf": 0, "probs": {}}
+
+    # trpakov_vit (备选推荐模型)
+    m = _face_models.get("trpakov_vit")
+    if m:
+        try:
+            from PIL import Image
+            rgb = cv2.cvtColor(roi, cv2.COLOR_BGR2RGB)
+            pil_img = Image.fromarray(rgb)
+            result = m["pipeline"](pil_img)
+            if isinstance(result, list) and result:
+                pred = result[0]
+                label_raw = pred.get("label", "unknown").lower()
+                label = m["labels_map"].get(label_raw, label_raw)
+                conf = float(pred.get("score", 0))
+                all_labels = ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"]
+                probs = {}
+                for r in result:
+                    l = m["labels_map"].get(r["label"].lower(), r["label"].lower())
+                    probs[l] = round(float(r.get("score", 0)), 4)
+                results["trpakov_vit"] = {
+                    "label": label,
+                    "conf": conf,
+                    "probs": probs,
+                }
+        except Exception as e:
+            results["trpakov_vit"] = {"label": "error", "conf": 0, "probs": {}}
 
     return results
 
@@ -707,8 +788,11 @@ h1{color:#38bdf8;margin-bottom:16px;font-size:1.4em}
 .video-box video{width:640px;height:480px;border-radius:8px;border:2px solid #1e293b;background:#000}
 canvas{display:none}
 .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-width:900px}
-.card{background:#1e293b;padding:16px;border-radius:8px;border:1px solid #334155}
+.card{background:#1e293b;padding:16px;border-radius:8px;border:1px solid #334155;transition:all .3s}
+.card.recommended{border-color:#f59e0b;background:#1e293b;box-shadow:0 0 12px rgba(245,158,11,0.3)}
 .card-title{font-size:14px;font-weight:700;color:#38bdf8;margin-bottom:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-left:6px}
+.badge{background:#f59e0b;color:#0f172a}
 .card-label{font-size:22px;font-weight:700;margin-bottom:8px}
 .bar-row{display:flex;align-items:center;margin:3px 0}
 .bar-name{width:60px;font-size:11px;color:#94a3b8}
@@ -761,6 +845,11 @@ function switchTab(t,el){
     document.getElementById('recordBtn').textContent='🎤 开始录音';
     document.getElementById('recordBtn').style.background='#0f3460';
     document.getElementById('recordStatus').textContent='点击按钮开始录音';
+  }
+  // Trigger new prediction for the current tab
+  if(t==='face'||t==='pose'){
+    // For face/pose, send current video frame
+    setTimeout(()=>{busy=false;send();},100);
   }
 }
 let micStream=null;
@@ -852,7 +941,23 @@ async function toggleRecord(){
     document.getElementById('recordStatus').textContent='识别中...';
   }
 }
+// 推荐模型列表
+const RECOMMENDED_MODELS = {
+  'mo_thecreator_vit': '⭐ 推荐',
+  'trpakov_vit': '备选',
+  'Chinese-Emotion': '⭐ 推荐',
+  'Erlangshen-110M': '备选',
+  'emotion2vec_plus_large': '⭐ 推荐',
+  'emotion2vec_plus_base': '备选',
+  'agcn': '⭐ 推荐',
+  'ctrgcn': '备选',
+};
+
 function showResults(d){
+  // Check if the results match the current tab
+  // If not, ignore them (stale response from previous tab)
+  if(d.mode && d.mode !== currentTab)return;
+
   const r=document.getElementById('results');r.innerHTML='';
   // Reset audio status if in audio tab
   if(currentTab==='audio'){
@@ -861,8 +966,11 @@ function showResults(d){
   }
   if(!d.results)return;
   Object.entries(d.results).forEach(([name,data])=>{
-    const card=document.createElement('div');card.className='card';
-    card.innerHTML=`<div class="card-title">${name}</div><div class="card-label">${data.label} (${data.conf.toFixed(3)})</div>`;
+    const card=document.createElement('div');
+    const isRecommended=RECOMMENDED_MODELS[name];
+    card.className='card' + (isRecommended && isRecommended.includes('推荐') ? ' recommended' : '');
+    const badge=isRecommended ? `<span class="badge">${isRecommended}</span>` : '';
+    card.innerHTML=`<div class="card-title">${name} ${badge}</div><div class="card-label">${data.label} (${data.conf.toFixed(3)})</div>`;
     if(data.probs&&Object.keys(data.probs).length>0){
       Object.entries(data.probs).sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{
         const p=(v*100).toFixed(1),c=v>.3?'#38bdf8':v>.1?'#1e40af':'#1e293d';
@@ -958,7 +1066,7 @@ async def ws_handler(websocket):
             else:
                 results = {}
 
-            await websocket.send(json.dumps({"results": results}))
+            await websocket.send(json.dumps({"mode": mode, "results": results}))
 
         except Exception as e:
             import traceback
