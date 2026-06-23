@@ -1,0 +1,2 @@
+epoch,train_loss,train_acc,train_macro_f1,train_uar,val_loss,val_acc,val_macro_f1,val_uar
+1,1.85097,0.3125,0.250346,0.407051,7.157322,0.1875,0.088235,0.09375

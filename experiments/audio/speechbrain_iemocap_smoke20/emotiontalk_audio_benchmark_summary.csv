@@ -1,0 +1,2 @@
+model_name,backend,model_id,status,error,param_count,param_memory_mb,load_seconds,num_samples,num_valid_predictions,valid_prediction_rate,total_audio_seconds,total_infer_seconds,avg_infer_seconds_per_sample,files_per_second,rtf_total,accuracy,f1_macro,f1_per_class
+speechbrain_iemocap_manual,speechbrain_manual,speechbrain/emotion-recognition-wav2vec2-IEMOCAP,ok,,94374784,360.011,8.9473,20,20,1.0,91.9352,4.5052,0.2253,4.4393,0.049,0.0,0.0,"{'angry': 0.0, 'happy': 0.0, 'neutral': 0.0, 'sad': 0.0}"

@@ -1,0 +1,5 @@
+﻿model,setting,model_dir,best_epoch,val_acc,val_macro_f1,val_uar
+CTR-GCN,source_pretrain,D:\LQ\pythonProject\抑郁症项目\experiments\pose\backbone\kinematic_actors_shared21_ctrgcn,10,0.488,0.48817474042349934,0.5007726648351648
+CTR-GCN,target_scratch,D:\LQ\pythonProject\抑郁症项目\experiments\pose\transfer\kinematic_real_ctrgcn\ctrgcn_target_scratch,2,0.2544642857142857,0.17691770186335407,0.3101032448377581
+CTR-GCN,target_warm_start,D:\LQ\pythonProject\抑郁症项目\experiments\pose\transfer\kinematic_real_ctrgcn\ctrgcn_target_warm,1,0.36607142857142855,0.17560083594566353,0.3460750573582432
+CTR-GCN,warm_minus_scratch,,,0.111607,-0.001317,0.035972

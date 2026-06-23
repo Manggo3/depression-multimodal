@@ -1,0 +1,17 @@
+{
+  "model_id": "superb/wav2vec2-base-superb-er",
+  "label2id": {
+    "angry": 0,
+    "happy": 1,
+    "neutral": 2,
+    "sad": 3
+  },
+  "id2label": {
+    "0": "angry",
+    "1": "happy",
+    "2": "neutral",
+    "3": "sad"
+  },
+  "train_size": 32,
+  "val_size": 16
+}

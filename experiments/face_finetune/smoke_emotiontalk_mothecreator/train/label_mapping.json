@@ -1,0 +1,13 @@
+{
+  "model_id": "mo-thecreator/vit-Facial-Expression-Recognition",
+  "label2id": {
+    "happy": 0,
+    "neutral": 1
+  },
+  "id2label": {
+    "0": "happy",
+    "1": "neutral"
+  },
+  "train_size": 32,
+  "val_size": 16
+}

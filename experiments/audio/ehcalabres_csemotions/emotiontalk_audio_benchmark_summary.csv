@@ -1,0 +1,2 @@
+model_name,backend,model_id,status,error,param_count,param_memory_mb,load_seconds,num_samples,num_valid_predictions,valid_prediction_rate,total_audio_seconds,total_infer_seconds,avg_infer_seconds_per_sample,files_per_second,rtf_total,accuracy,f1_macro,f1_per_class
+ehcalabres_ravdess,transformers,ehcalabres/wav2vec2-lg-xlsr-en-speech-emotion-recognition,ok,,315703176,1204.312,361.7581,361,87,0.240997,3233.6688,719.5989,1.9933,0.5017,0.2225,0.091954,0.086847,"{'angry': 0.0, 'happy': 0.16, 'neutral': 0.133333, 'sad': 0.054054}"

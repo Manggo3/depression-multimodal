@@ -1,0 +1,74 @@
+{
+  "overall": {
+    "accuracy": 0.05,
+    "macro_f1": 0.023,
+    "uar": 0.0198,
+    "total_samples": 100,
+    "correct_samples": 5
+  },
+  "per_class": {
+    "angry": {
+      "precision": 0,
+      "recall": 0.0,
+      "f1": 0,
+      "support": 62,
+      "tp": 0,
+      "fp": 0,
+      "fn": 62
+    },
+    "disgust": {
+      "precision": 0.0,
+      "recall": 0,
+      "f1": 0,
+      "support": 0,
+      "tp": 0,
+      "fp": 6,
+      "fn": 0
+    },
+    "fear": {
+      "precision": 0.0,
+      "recall": 0,
+      "f1": 0,
+      "support": 0,
+      "tp": 0,
+      "fp": 13,
+      "fn": 0
+    },
+    "happy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0,
+      "support": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1
+    },
+    "neutral": {
+      "precision": 0.1923,
+      "recall": 0.1389,
+      "f1": 0.1613,
+      "support": 36,
+      "tp": 5,
+      "fp": 21,
+      "fn": 31
+    },
+    "sad": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0,
+      "support": 1,
+      "tp": 0,
+      "fp": 25,
+      "fn": 1
+    },
+    "surprise": {
+      "precision": 0.0,
+      "recall": 0,
+      "f1": 0,
+      "support": 0,
+      "tp": 0,
+      "fp": 29,
+      "fn": 0
+    }
+  }
+}

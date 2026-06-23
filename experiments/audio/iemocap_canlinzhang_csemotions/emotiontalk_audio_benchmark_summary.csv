@@ -1,0 +1,2 @@
+model_name,backend,model_id,status,error,param_count,param_memory_mb,load_seconds,num_samples,num_valid_predictions,valid_prediction_rate,total_audio_seconds,total_infer_seconds,avg_infer_seconds_per_sample,files_per_second,rtf_total,accuracy,f1_macro,f1_per_class
+canlinzhang_iemocap,transformers,canlinzhang/wav2vec2_speech_emotion_recognition_trained_on_IEMOCAP,ok,,94569604,360.754,16.7983,361,361,1.0,3233.6688,175.6846,0.4867,2.0548,0.0543,0.404432,0.287069,"{'angry': 0.589372, 'happy': 0.456338, 'neutral': 0.102564, 'sad': 0.0}"

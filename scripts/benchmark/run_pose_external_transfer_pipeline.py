@@ -9,7 +9,10 @@ from typing import Dict
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 PYTHON = sys.executable
 READINESS_JSON = PROJECT_ROOT / "experiments" / "pose" / "stage3_status" / "external_transfer_readiness.json"
-TARGET_MANIFEST = PROJECT_ROOT / "experiments" / "pose" / "session5_skeleton_shared21" / "skeleton_manifest.csv"
+TARGET_MANIFEST_CANDIDATES = [
+    PROJECT_ROOT / "experiments" / "pose" / "transfer" / "manifests" / "session5_skeleton_shared21_fixed" / "skeleton_manifest.csv",
+    PROJECT_ROOT / "experiments" / "pose" / "data" / "session5_skeleton_shared21" / "skeleton_manifest.csv",
+]
 
 
 def parse_args() -> argparse.Namespace:
@@ -46,8 +49,15 @@ def run_cmd(cmd):
 
 def load_readiness() -> Dict[str, object]:
     if not READINESS_JSON.exists():
-        run_cmd([PYTHON, str(PROJECT_ROOT / "scripts" / "check_pose_external_transfer_readiness.py")])
+        run_cmd([PYTHON, str(PROJECT_ROOT / "scripts" / "utils" / "check_pose_external_transfer_readiness.py")])
     return json.loads(READINESS_JSON.read_text(encoding="utf-8"))
+
+
+def resolve_target_manifest() -> Path:
+    for path in TARGET_MANIFEST_CANDIDATES:
+        if path.exists():
+            return path
+    raise FileNotFoundError("No usable target Session5 shared21 manifest found.")
 
 
 def resolve_source_root(args: argparse.Namespace, readiness: Dict[str, object]) -> Path:
@@ -74,6 +84,7 @@ def main() -> None:
             print(f"[NOT_READY] {exc}")
         return
     source_root = resolve_source_root(args, readiness)
+    target_manifest = resolve_target_manifest()
 
     meta_dir = PROJECT_ROOT / "datasets" / "beat_transfer_meta"
     meta_dir.mkdir(parents=True, exist_ok=True)
@@ -84,7 +95,7 @@ def main() -> None:
 
     build_file_info_cmd = [
         PYTHON,
-        str(PROJECT_ROOT / "scripts" / "build_beat_file_info.py"),
+        str(PROJECT_ROOT / "scripts" / "data" / "build_beat_file_info.py"),
         "--bvh-root",
         str(source_root),
         "--out-csv",
@@ -101,7 +112,7 @@ def main() -> None:
     run_cmd(
         [
             PYTHON,
-            str(PROJECT_ROOT / "scripts" / "kinematic_bvh_to_manifest.py"),
+            str(PROJECT_ROOT / "scripts" / "data" / "kinematic_bvh_to_manifest.py"),
             "--raw-dir",
             str(source_root),
             "--bvh-dir",
@@ -121,13 +132,13 @@ def main() -> None:
 
     warm_cmd = [
         PYTHON,
-        str(PROJECT_ROOT / "scripts" / "run_pose_warmstart_experiment.py"),
+        str(PROJECT_ROOT / "scripts" / "benchmark" / "run_pose_warmstart_experiment.py"),
         "--model",
         args.model,
         "--source-manifest-csv",
         str(shared21_dir / "skeleton_manifest.csv"),
         "--target-manifest-csv",
-        str(TARGET_MANIFEST),
+        str(target_manifest),
         "--out-root",
         str(out_root),
         "--source-group-key",
@@ -158,7 +169,7 @@ def main() -> None:
     run_cmd(
         [
             PYTHON,
-            str(PROJECT_ROOT / "scripts" / "build_pose_warmstart_summary.py"),
+            str(PROJECT_ROOT / "scripts" / "report" / "build_pose_warmstart_summary.py"),
             "--model",
             args.model.upper() if args.model == "agcn" else "CTR-GCN",
             "--pretrain-dir",
@@ -173,6 +184,7 @@ def main() -> None:
     )
 
     print(f"[DONE] source_root={source_root}")
+    print(f"[DONE] target_manifest={target_manifest}")
     print(f"[DONE] file_info_csv={file_info_csv}")
     print(f"[DONE] shared21_dir={shared21_dir}")
     print(f"[DONE] out_root={out_root}")

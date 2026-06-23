@@ -13,7 +13,7 @@ import numpy as np
 @dataclass
 class ModelSpec:
     name: str
-    backend: str  # "transformers" | "funasr"
+    backend: str  # "transformers" | "funasr" | "speechbrain_manual"
     model_id: str
 
 
@@ -23,6 +23,23 @@ DEFAULT_MODELS: List[ModelSpec] = [
     ModelSpec("sensevoice_small", "funasr", "iic/SenseVoiceSmall"),
     ModelSpec("superb_wav2vec2_er", "transformers", "superb/wav2vec2-base-superb-er"),
 ]
+
+
+def resolve_hf_snapshot_dir(model_id: str) -> Optional[Path]:
+    """Resolve a locally cached Hugging Face snapshot directory."""
+    cache_root = Path.home() / ".cache" / "huggingface" / "hub"
+    repo_dir = cache_root / f"models--{model_id.replace('/', '--')}"
+    refs_main = repo_dir / "refs" / "main"
+    snapshots_dir = repo_dir / "snapshots"
+    if not refs_main.exists() or not snapshots_dir.exists():
+        return None
+
+    commit_hash = refs_main.read_text(encoding="utf-8").strip()
+    if not commit_hash:
+        return None
+
+    snapshot_dir = snapshots_dir / commit_hash
+    return snapshot_dir if snapshot_dir.exists() else None
 
 
 def get_audio_files(audio_dir: Path) -> List[Path]:
@@ -119,6 +136,71 @@ def load_funasr_model(model_id: str):
     return model, params, mem_mb
 
 
+def load_speechbrain_manual_model(model_id: str):
+    """Load a SpeechBrain SER checkpoint without depending on SpeechBrain runtime."""
+    import torch
+    from transformers import Wav2Vec2Model
+
+    snapshot_dir = resolve_hf_snapshot_dir(model_id)
+    if snapshot_dir is None:
+        raise FileNotFoundError(
+            f"No local snapshot found for {model_id}. "
+            "Download the repo first with huggingface_hub.hf_hub_download or hf_hub_download."
+        )
+
+    wav2vec2_ckpt = snapshot_dir / "wav2vec2.ckpt"
+    head_ckpt = snapshot_dir / "model.ckpt"
+    label_file = snapshot_dir / "label_encoder.txt"
+    if not wav2vec2_ckpt.exists() or not head_ckpt.exists() or not label_file.exists():
+        raise FileNotFoundError(
+            f"SpeechBrain manual backend requires wav2vec2.ckpt, model.ckpt, and label_encoder.txt in {snapshot_dir}"
+        )
+
+    base = Wav2Vec2Model.from_pretrained("facebook/wav2vec2-base")
+    state = torch.load(wav2vec2_ckpt, map_location="cpu")
+    renamed = {k.replace("model.", "", 1): v for k, v in state.items() if k.startswith("model.")}
+    missing, unexpected = base.load_state_dict(renamed, strict=False)
+    if missing or unexpected:
+        raise RuntimeError(
+            f"Failed to restore wav2vec2 backbone cleanly: missing={missing[:5]}, unexpected={unexpected[:5]}"
+        )
+
+    head_state = torch.load(head_ckpt, map_location="cpu")
+    head_weight = head_state.get("0.w.weight")
+    if head_weight is None:
+        raise KeyError("Expected key '0.w.weight' in SpeechBrain model.ckpt")
+
+    head = torch.nn.Linear(head_weight.shape[1], head_weight.shape[0], bias=False)
+    head.weight.data.copy_(head_weight)
+
+    label_map: Dict[int, str] = {}
+    for raw_line in label_file.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if "=>" not in line or "starting_index" in line:
+            continue
+        left, right = [x.strip() for x in line.split("=>", 1)]
+        left = left.strip("'\"")
+        try:
+            idx = int(right)
+        except ValueError:
+            continue
+        label_map[idx] = left
+
+    params = sum(int(p.numel()) for p in base.parameters()) + sum(int(p.numel()) for p in head.parameters())
+    mem_bytes = sum(int(p.numel() * p.element_size()) for p in base.parameters()) + sum(
+        int(p.numel() * p.element_size()) for p in head.parameters()
+    )
+    mem_mb = mem_bytes / (1024 * 1024)
+
+    base.eval()
+    head.eval()
+    return {
+        "backbone": base,
+        "head": head,
+        "label_map": label_map,
+    }, params, mem_mb
+
+
 def parse_funasr_result(output) -> Tuple[str, float]:
     if isinstance(output, list) and output:
         first = output[0]
@@ -146,6 +228,29 @@ def predict_funasr(model, audio_path: Path) -> Tuple[str, float]:
     return parse_funasr_result(output)
 
 
+def predict_speechbrain_manual(model_bundle, audio_path: Path) -> Tuple[str, float]:
+    import torch
+    import torchaudio
+
+    waveform, sr = torchaudio.load(str(audio_path))
+    if waveform.shape[0] > 1:
+        waveform = waveform.mean(dim=0, keepdim=True)
+    if sr != 16000:
+        waveform = torchaudio.functional.resample(waveform, sr, 16000)
+
+    inputs = waveform.squeeze(0).unsqueeze(0)
+    with torch.no_grad():
+        outputs = model_bundle["backbone"](inputs)
+        emb = outputs.last_hidden_state.mean(dim=1)
+        logits = model_bundle["head"](emb)
+        probs = logits.softmax(dim=-1)
+        score, index = torch.max(probs, dim=-1)
+
+    idx = int(index.item())
+    label = model_bundle["label_map"].get(idx, str(idx))
+    return label, float(score.item())
+
+
 def normalize_label(label: str) -> str:
     s = str(label).strip().lower()
     mapping = {
@@ -166,6 +271,7 @@ def map_model_label(pred_raw: str, model_name: str, backend: str) -> Optional[st
     abbrev_mapping = {
         "neu": "neutral",
         "neutral": "neutral",
+        "calm": "neutral",
         "hap": "happy",
         "happy": "happy",
         "sad": "sad",
@@ -250,6 +356,8 @@ def benchmark_one_model(
             model_obj, params, mem_mb = load_transformers_model(spec.model_id)
         elif spec.backend == "funasr":
             model_obj, params, mem_mb = load_funasr_model(spec.model_id)
+        elif spec.backend == "speechbrain_manual":
+            model_obj, params, mem_mb = load_speechbrain_manual_model(spec.model_id)
         else:
             raise ValueError(f"Unsupported backend: {spec.backend}")
     except Exception as e:
@@ -269,6 +377,8 @@ def benchmark_one_model(
             try:
                 if spec.backend == "transformers":
                     label, score = predict_transformers(model_obj, ap)
+                elif spec.backend == "speechbrain_manual":
+                    label, score = predict_speechbrain_manual(model_obj, ap)
                 else:
                     label, score = predict_funasr(model_obj, ap)
                 err = ""
