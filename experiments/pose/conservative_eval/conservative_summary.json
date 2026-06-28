@@ -1,0 +1,13 @@
+{
+  "original_4class_acc": 0.3571,
+  "conservative_acc": 0.4545,
+  "tau": 0.6,
+  "delta": 0.15,
+  "distribution": {
+    "neutral": 0,
+    "negative-risk": 4,
+    "uncertain": 180,
+    "specific_emotion": 40
+  },
+  "coverage_rate": 0.1964
+}

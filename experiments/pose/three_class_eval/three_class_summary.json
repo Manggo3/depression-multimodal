@@ -1,0 +1,34 @@
+{
+  "original_4class_acc": 0.3571,
+  "three_class_acc": 0.7545,
+  "three_class_macro_f1": 0.3792,
+  "three_class_uar": 0.3777,
+  "per_class": {
+    "neutral": {
+      "precision": 0.7861,
+      "recall": 0.9294,
+      "f1": 0.8518,
+      "support": 170
+    },
+    "negative": {
+      "precision": 0.4783,
+      "recall": 0.2037,
+      "f1": 0.2857,
+      "support": 54
+    },
+    "positive": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "support": 0
+    }
+  },
+  "label_mapping": {
+    "angry": "negative",
+    "sad": "negative",
+    "fear": "negative",
+    "disgust": "negative",
+    "neutral": "neutral",
+    "happy": "positive"
+  }
+}
