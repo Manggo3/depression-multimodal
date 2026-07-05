@@ -1,9 +1,10 @@
-"""多模态情绪识别实测工具（全模型同时评测版）
+"""多模态情绪识别模型评测平台（全模型同时评测版）
 
 Usage:
     conda activate lq_fptan
     pip install websockets cryptography
-    python scripts/demo_test_app.py
+    python scripts/multimodal_eval_app.py
+    python scripts/multimodal_eval_app.py --pose-min-frames 32  # 调整姿态识别最少帧数
 
 浏览器打开: https://localhost:8766
 局域网访问: https://<本机IP>:8766
@@ -39,6 +40,71 @@ import websockets
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+
+# ============================================================
+# Model size tracking
+# ============================================================
+
+_model_sizes = {}  # {model_name: disk_size_mb}
+_model_memory = {}  # {model_name: loaded_memory_mb}
+
+
+def get_process_memory_mb():
+    """Get current process working set size in MB (Windows)."""
+    import ctypes
+    import ctypes.wintypes as wintypes
+
+    class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+        _fields_ = [
+            ("cb", wintypes.DWORD),
+            ("PageFaultCount", wintypes.DWORD),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
+        ]
+
+    counters = PROCESS_MEMORY_COUNTERS()
+    counters.cb = ctypes.sizeof(counters)
+    ctypes.windll.psapi.GetProcessMemoryInfo(
+        ctypes.windll.kernel32.GetCurrentProcess(),
+        ctypes.byref(counters),
+        counters.cb,
+    )
+    return round(counters.WorkingSetSize / 1024 / 1024, 1)
+
+
+def get_dir_size_mb(path):
+    """Calculate total size of a directory or file in MB."""
+    p = Path(path)
+    if p.is_file():
+        return round(p.stat().st_size / 1024 / 1024, 1)
+    total = 0
+    for f in p.rglob("*"):
+        if f.is_file():
+            total += f.stat().st_size
+    return round(total / 1024 / 1024, 1)
+
+
+def _measure_load(model_name, disk_path=None):
+    """Return a context manager that measures memory delta and records it."""
+    class _MemTracker:
+        def __enter__(self):
+            self.mem_before = get_process_memory_mb()
+            return self
+        def __exit__(self, *exc):
+            mem_after = get_process_memory_mb()
+            delta = round(mem_after - self.mem_before, 1)
+            # Always record, even if delta <= 0 (measurement noise)
+            _model_memory[model_name] = max(delta, 0)
+            if disk_path:
+                _model_sizes[model_name] = get_dir_size_mb(disk_path)
+    return _MemTracker()
 
 
 # ============================================================
@@ -82,10 +148,11 @@ def load_all_face_models():
 
     # ONNX fer_resnet18
     import onnxruntime as ort
-    session = ort.InferenceSession(
-        str(PROJECT_ROOT / "src" / "face" / "fer_resnet18.onnx"),
-        providers=["CPUExecutionProvider"]
-    )
+    with _measure_load("onnx_fer_resnet18", PROJECT_ROOT / "src" / "face" / "fer_resnet18.onnx"):
+        session = ort.InferenceSession(
+            str(PROJECT_ROOT / "src" / "face" / "fer_resnet18.onnx"),
+            providers=["CPUExecutionProvider"]
+        )
     _face_models["onnx_fer_resnet18"] = {
         "detector": detector,
         "session": session,
@@ -105,7 +172,8 @@ def load_all_face_models():
     try:
         torch.load = _patched_torch_load
         from hsemotion.facial_emotions import HSEmotionRecognizer
-        rec = HSEmotionRecognizer("enet_b0_8_best_afew", device="cpu")
+        with _measure_load("hsemotion_b0", Path.home() / ".hsemotion" / "enet_b0_8_best_afew.pt"):
+            rec = HSEmotionRecognizer("enet_b0_8_best_afew", device="cpu")
         _face_models["hsemotion_b0"] = {
             "detector": detector,
             "recognizer": rec,
@@ -118,7 +186,8 @@ def load_all_face_models():
 
         # HSEmotion B2
         try:
-            rec2 = HSEmotionRecognizer("enet_b2_8", device="cpu")
+            with _measure_load("hsemotion_b2", Path.home() / ".hsemotion" / "enet_b2_8.pt"):
+                rec2 = HSEmotionRecognizer("enet_b2_8", device="cpu")
             _face_models["hsemotion_b2"] = {
                 "detector": detector,
                 "recognizer": rec2,
@@ -137,6 +206,8 @@ def load_all_face_models():
     # DeepFace Emotion
     try:
         from deepface import DeepFace
+        with _measure_load("deepface_emotion", Path.home() / ".deepface" / "weights" / "facial_expression_model_weights.h5"):
+            pass  # DeepFace loads model lazily on first use
         _face_models["deepface_emotion"] = {
             "DeepFace": DeepFace,
             "detector": detector,
@@ -147,7 +218,10 @@ def load_all_face_models():
     # FER Default
     try:
         from fer import FER
-        fer_obj = FER(mtcnn=False)
+        import fer as fer_pkg
+        fer_data_dir = Path(fer_pkg.__file__).parent / "data"
+        with _measure_load("fer_default", fer_data_dir / "emotion_model_quantized.tflite"):
+            fer_obj = FER(mtcnn=False)
         _face_models["fer_default"] = {
             "fer": fer_obj,
             "detector": detector,
@@ -158,9 +232,12 @@ def load_all_face_models():
     # mo_thecreator_vit (推荐模型)
     try:
         from transformers import pipeline as hf_pipeline
+        _hf_cache = Path.home() / ".cache" / "huggingface" / "hub"
+        with _measure_load("mo_thecreator_vit", _hf_cache / "models--mo-thecreator--vit-Facial-Expression-Recognition"):
+            pipe = hf_pipeline("image-classification", model="mo-thecreator/vit-Facial-Expression-Recognition")
         _face_models["mo_thecreator_vit"] = {
             "detector": detector,
-            "pipeline": hf_pipeline("image-classification", model="mo-thecreator/vit-Facial-Expression-Recognition"),
+            "pipeline": pipe,
             "labels_map": {
                 "angry": "angry", "anger": "angry", "disgust": "disgust", "fear": "fear",
                 "happy": "happy", "sad": "sad", "surprise": "surprise", "neutral": "neutral",
@@ -172,12 +249,30 @@ def load_all_face_models():
     # trpakov_vit (备选推荐模型)
     try:
         from transformers import pipeline as hf_pipeline
+        with _measure_load("trpakov_vit", _hf_cache / "models--trpakov--vit-face-expression"):
+            pipe = hf_pipeline("image-classification", model="trpakov/vit-face-expression")
         _face_models["trpakov_vit"] = {
             "detector": detector,
-            "pipeline": hf_pipeline("image-classification", model="trpakov/vit-face-expression"),
+            "pipeline": pipe,
             "labels_map": {
                 "angry": "angry", "disgust": "disgust", "fear": "fear",
                 "happy": "happy", "sad": "sad", "surprise": "surprise", "neutral": "neutral",
+            },
+        }
+    except Exception:
+        pass  # Silently skip if not available
+
+    # abhilash88 (评测模型)
+    try:
+        from transformers import pipeline as hf_pipeline
+        with _measure_load("abhilash88", _hf_cache / "models--abhilash88--face-emotion-detection"):
+            pipe = hf_pipeline("image-classification", model="abhilash88/face-emotion-detection")
+        _face_models["abhilash88"] = {
+            "detector": detector,
+            "pipeline": pipe,
+            "labels_map": {
+                "LABEL_0": "angry", "LABEL_1": "disgust", "LABEL_2": "fear",
+                "LABEL_3": "happy", "LABEL_4": "sad", "LABEL_5": "surprise", "LABEL_6": "neutral",
             },
         }
     except Exception:
@@ -374,6 +469,32 @@ def predict_face_all(frame):
         except Exception as e:
             results["trpakov_vit"] = {"label": "error", "conf": 0, "probs": {}}
 
+    # abhilash88
+    m = _face_models.get("abhilash88")
+    if m:
+        try:
+            from PIL import Image
+            rgb = cv2.cvtColor(roi, cv2.COLOR_BGR2RGB)
+            pil_img = Image.fromarray(rgb)
+            result = m["pipeline"](pil_img)
+            if isinstance(result, list) and result:
+                pred = result[0]
+                label_raw = pred.get("label", "unknown")
+                label = m["labels_map"].get(label_raw, label_raw)
+                conf = float(pred.get("score", 0))
+                all_labels = ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"]
+                probs = {}
+                for r in result:
+                    l = m["labels_map"].get(r["label"], r["label"])
+                    probs[l] = round(float(r.get("score", 0)), 4)
+                results["abhilash88"] = {
+                    "label": label,
+                    "conf": conf,
+                    "probs": probs,
+                }
+        except Exception as e:
+            results["abhilash88"] = {"label": "error", "conf": 0, "probs": {}}
+
     return results
 
 
@@ -384,6 +505,29 @@ def predict_face_all(frame):
 _pose_models = {}
 _pose_buffer = []
 _mp_pose = None  # Reuse MediaPipe Pose instance
+POSE_MIN_FRAMES = 64   # 至少累积多少帧才开始识别（2秒@30fps）
+POSE_USE_FRAMES = 96   # 送入模型的帧数（与 GCN 模型训练一致）
+POSE_STATIC_THRESH = 1e-4  # 关键点帧间方差低于此值视为静止
+POSE_LABEL_MAP = {"ang": "angry", "sad": "sad", "neu": "neutral", "hap": "happy"}
+
+
+def _normalize_pose_seq(seq: np.ndarray) -> np.ndarray:
+    """归一化骨骼序列：以髋部为原点居中 + 按平均骨长缩放。
+
+    与训练时 train_agcn.normalize_pose 保持一致。
+    输入 shape: (T, V, C)  其中 C=4 → [x, y, z, visibility]
+    输出 shape: (T, V, C)
+    """
+    xyz = seq[:, :, :3].astype(np.float32)
+    vis = seq[:, :, 3:4].astype(np.float32)
+    # 以左右髋关节中点为原点（MediaPipe joint 23/24）
+    root = (xyz[:, 23:24, :] + xyz[:, 24:25, :]) * 0.5
+    xyz = xyz - root
+    # 按每帧平均骨长归一化
+    scale = np.linalg.norm(xyz, axis=2, keepdims=False).mean(axis=1, keepdims=True)
+    scale = np.maximum(scale, 1e-4).reshape(-1, 1, 1)
+    xyz = xyz / scale
+    return np.concatenate([xyz, vis], axis=2)
 
 
 def load_all_pose_models():
@@ -413,41 +557,42 @@ def load_all_pose_models():
                 continue  # Silently skip if not found
 
             try:
-                ckpt = torch.load(str(p), map_location="cpu", weights_only=False)
-                if "model_state" in ckpt:
-                    sd = ckpt["model_state"]
-                elif "state_dict" in ckpt:
-                    sd = ckpt["state_dict"]
-                else:
-                    sd = ckpt
-                l2i = ckpt.get("label2id", {"ang": 0, "sad": 1, "neu": 2, "hap": 3})
-                i2l = {v: k for k, v in l2i.items()}
-                num_joints = ckpt.get("num_joints", 33)
-                in_channels = ckpt.get("in_channels", 4)
-                dropout = ckpt.get("dropout", 0.5)
-                edges = ckpt.get("edges")
-                clean = {k[7:] if k.startswith("module.") else k: v for k, v in sd.items()}
+                with _measure_load(name, p):
+                    ckpt = torch.load(str(p), map_location="cpu", weights_only=False)
+                    if "model_state" in ckpt:
+                        sd = ckpt["model_state"]
+                    elif "state_dict" in ckpt:
+                        sd = ckpt["state_dict"]
+                    else:
+                        sd = ckpt
+                    l2i = ckpt.get("label2id", {"ang": 0, "sad": 1, "neu": 2, "hap": 3})
+                    i2l = {v: k for k, v in l2i.items()}
+                    num_joints = ckpt.get("num_joints", 33)
+                    in_channels = ckpt.get("in_channels", 4)
+                    dropout = ckpt.get("dropout", 0.5)
+                    edges = ckpt.get("edges")
+                    clean = {k[7:] if k.startswith("module.") else k: v for k, v in sd.items()}
 
-                if name == "stgcn":
-                    from src.pose.models.train_stgcn import STGCNEmotion
-                    adj = torch.from_numpy(build_adjacency_matrix(num_joints, edges)[:2]).float()
-                    m = STGCNEmotion(in_channels=in_channels, num_classes=len(l2i), dropout=dropout, num_joints=num_joints, adjacency=adj)
-                elif name == "bilstm":
-                    from src.pose.models.train_bilstm import BiLSTMEmotion
-                    m = BiLSTMEmotion(input_dim=num_joints * in_channels, hidden_dim=96, num_layers=2, num_classes=len(l2i), dropout=dropout)
-                elif name == "agcn":
-                    from src.pose.models.train_agcn import AGCNEmotion
-                    adj = build_adjacency_matrix(num_joints, edges)
-                    m = AGCNEmotion(in_channels=in_channels, num_classes=len(l2i), num_joints=num_joints, adjacency=adj)
-                elif name == "ctrgcn":
-                    from src.pose.models.train_ctrgcn import CTRGCNEmotion
-                    adj = build_adjacency_matrix(num_joints, edges)
-                    m = CTRGCNEmotion(in_channels=in_channels, num_classes=len(l2i), num_joints=num_joints, adjacency=adj)
-                else:
-                    continue
+                    if name == "stgcn":
+                        from src.pose.models.train_stgcn import STGCNEmotion
+                        adj = torch.from_numpy(build_adjacency_matrix(num_joints, edges)[:2]).float()
+                        m = STGCNEmotion(in_channels=in_channels, num_classes=len(l2i), dropout=dropout, num_joints=num_joints, adjacency=adj)
+                    elif name == "bilstm":
+                        from src.pose.models.train_bilstm import BiLSTMEmotion
+                        m = BiLSTMEmotion(input_dim=num_joints * in_channels, hidden_dim=96, num_layers=2, num_classes=len(l2i), dropout=dropout)
+                    elif name == "agcn":
+                        from src.pose.models.train_agcn import AGCNEmotion
+                        adj = build_adjacency_matrix(num_joints, edges)
+                        m = AGCNEmotion(in_channels=in_channels, num_classes=len(l2i), num_joints=num_joints, adjacency=adj)
+                    elif name == "ctrgcn":
+                        from src.pose.models.train_ctrgcn import CTRGCNEmotion
+                        adj = build_adjacency_matrix(num_joints, edges)
+                        m = CTRGCNEmotion(in_channels=in_channels, num_classes=len(l2i), num_joints=num_joints, adjacency=adj)
+                    else:
+                        continue
 
-                m.load_state_dict(clean, strict=False)
-                m.eval()
+                    m.load_state_dict(clean, strict=False)
+                    m.eval()
                 _pose_models[name] = {"model": m, "i2l": i2l, "num_joints": num_joints, "in_channels": in_channels}
             except Exception:
                 pass  # Silently skip on error
@@ -488,12 +633,22 @@ def predict_pose_all(frame):
     if len(_pose_buffer) > 256:
         _pose_buffer[:] = _pose_buffer[-256:]
 
-    if len(_pose_buffer) < 16:
+    if len(_pose_buffer) < POSE_MIN_FRAMES:
         return {}
 
-    # Ensure consistent sequence length for all models (use last 64 frames)
-    target_len = 64
-    seq = np.stack(_pose_buffer[-target_len:])
+    # Ensure consistent sequence length for all models
+    seq = np.stack(_pose_buffer[-POSE_USE_FRAMES:])  # (T, V, C)
+
+    # --- 静止检测：关键点帧间方差过低时直接输出 neutral ---
+    xy_var = seq[:, :, :2].reshape(seq.shape[0], -1).var(axis=0).mean()
+    if xy_var < POSE_STATIC_THRESH:
+        neutral_probs = {"angry": 0.0, "sad": 0.0, "neutral": 1.0, "happy": 0.0}
+        return {name: {"label": "neutral", "conf": 1.0, "probs": neutral_probs}
+                for name in _pose_models}
+
+    # --- 归一化：与训练时 train_agcn.normalize_pose 保持一致 ---
+    seq = _normalize_pose_seq(seq)
+
     results = {}
 
     for name, info in _pose_models.items():
@@ -512,12 +667,13 @@ def predict_pose_all(frame):
                 logits = model(x)
                 pa = torch.softmax(logits, dim=1).numpy()[0]
                 idx = int(np.argmax(pa))
-                label = i2l.get(idx, str(idx))
+                raw_label = i2l.get(idx, str(idx))
+                label = POSE_LABEL_MAP.get(raw_label, raw_label)
                 conf = float(pa[idx])
-                probs = {i2l.get(i, str(i)): round(float(p), 4) for i, p in enumerate(pa)}
+                probs = {POSE_LABEL_MAP.get(i2l.get(i, str(i)), i2l.get(i, str(i))): round(float(p), 4) for i, p in enumerate(pa)}
                 results[name] = {"label": label, "conf": conf, "probs": probs}
         except Exception as e:
-            results[name] = {"label": f"error", "conf": 0, "probs": {}}
+            results[name] = {"label": "error", "conf": 0, "probs": {}}
 
     return results
 
@@ -545,10 +701,11 @@ def load_all_text_models():
     models = {
         "Chinese-Emotion": "Johnson8187/Chinese-Emotion",
         "Erlangshen-110M": "IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment",
-        "BERT-tiny-zh": "uer/roberta-base-finetuned-cluener2020-chinese",
-        "MacBERT-zh": "hfl/chinese-macbert-base",
-        "BERT-base-zh": "bert-base-chinese",
-        "chinese-roberta-wwm-ext": "hfl/chinese-roberta-wwm-ext",
+        "Erlangshen-330M": "IDEA-CCNL/Erlangshen-Roberta-330M-Sentiment",
+        "WJL110": "WJL110/emotion-classifier",
+        "UER-JD-Binary": "uer/roberta-base-finetuned-jd-binary-chinese",
+        "UER-Dianping": "uer/roberta-base-finetuned-dianping-chinese",
+        "UER-JD-Full": "uer/roberta-base-finetuned-jd-full-chinese",
     }
     for name, model_id in models.items():
         # Check if model is cached (look for model files in snapshots)
@@ -568,20 +725,23 @@ def load_all_text_models():
         if not has_model:
             continue  # Silently skip
         try:
-            _text_pipelines[name] = pipeline(
-                "text-classification",
-                model=model_id,
-                top_k=None,
-                function_to_apply="sigmoid"
-            )
-        except TypeError:
-            # Fallback for older transformers versions
-            try:
+            with _measure_load(name, cache_dir):
                 _text_pipelines[name] = pipeline(
                     "text-classification",
                     model=model_id,
+                    top_k=None,
+                    function_to_apply="sigmoid"
+                )
+        except TypeError:
+            # Fallback for older transformers versions
+            try:
+                with _measure_load(name, cache_dir):
+                    _text_pipelines[name] = pipeline(
+                        "text-classification",
+                        model=model_id,
                     return_all_scores=True
                 )
+                _model_sizes[name] = get_dir_size_mb(cache_dir)
             except Exception:
                 pass  # Silently skip
         except Exception:
@@ -617,6 +777,27 @@ _WJL110_LABELS = {
     "LABEL_2": "悲伤",    # 悲伤
 }
 
+# UER JD Binary label mapping
+_UER_JD_BINARY_LABELS = {
+    "negative (stars 1, 2 and 3)": "消极",
+    "positive (stars 4 and 5)": "积极",
+}
+
+# UER Dianping label mapping
+_UER_DIANPING_LABELS = {
+    "negative (stars 1, 2 and 3)": "消极",
+    "positive (stars 4 and 5)": "积极",
+}
+
+# UER JD Full label mapping
+_UER_JD_FULL_LABELS = {
+    "star 1": "很差",
+    "star 2": "较差",
+    "star 3": "中等",
+    "star 4": "较好",
+    "star 5": "很好",
+}
+
 
 def predict_text_all(text):
     """Run all text models on text, return {model: {label, conf, probs}}."""
@@ -643,10 +824,16 @@ def predict_text_all(text):
             # Map labels to Chinese
             if name == "Chinese-Emotion":
                 label_map = _CHINESE_EMOTION_LABELS
-            elif name == "Erlangshen-110M":
+            elif name in ("Erlangshen-110M", "Erlangshen-330M"):
                 label_map = _ERLANGSHEN_LABELS
             elif name == "WJL110":
                 label_map = _WJL110_LABELS
+            elif name == "UER-JD-Binary":
+                label_map = _UER_JD_BINARY_LABELS
+            elif name == "UER-Dianping":
+                label_map = _UER_DIANPING_LABELS
+            elif name == "UER-JD-Full":
+                label_map = _UER_JD_FULL_LABELS
             else:
                 label_map = {}
 
@@ -679,7 +866,8 @@ def load_all_audio_models():
                 # Check if model is cached locally
                 model_dir = Path(os.path.expanduser(f"~/.cache/modelscope/hub/models/iic/{name}"))
                 if model_dir.exists() and (model_dir / "model.pt").exists():
-                    _audio_models[name] = AutoModel(model=f"iic/{name}", trust_remote_code=True, disable_update=True)
+                    with _measure_load(name, model_dir):
+                        _audio_models[name] = AutoModel(model=f"iic/{name}", trust_remote_code=True, disable_update=True)
             except Exception:
                 pass  # Silently skip
 
@@ -687,14 +875,25 @@ def load_all_audio_models():
         try:
             model_dir = Path(os.path.expanduser("~/.cache/modelscope/hub/models/iic/SenseVoiceSmall"))
             if model_dir.exists():
-                _audio_models["sensevoice_small"] = AutoModel(
-                    model="iic/SenseVoiceSmall",
-                    trust_remote_code=True,
-                    disable_update=True
-                )
+                with _measure_load("sensevoice_small", model_dir):
+                    _audio_models["sensevoice_small"] = AutoModel(
+                        model="iic/SenseVoiceSmall",
+                        trust_remote_code=True,
+                        disable_update=True
+                    )
         except Exception:
             pass  # Silently skip
     except (ImportError, Exception):
+        pass  # Silently skip
+
+    # superb_wav2vec2_er (transformers pipeline)
+    try:
+        from transformers import pipeline as hf_pipeline
+        cache_dir = Path(os.path.expanduser("~/.cache/huggingface/hub/models--superb--wav2vec2-base-superb-er"))
+        if cache_dir.exists():
+            with _measure_load("superb_wav2vec2_er", cache_dir):
+                _audio_models["superb_wav2vec2_er"] = hf_pipeline("audio-classification", model="superb/wav2vec2-base-superb-er")
+    except Exception:
         pass  # Silently skip
 
     return len(_audio_models)
@@ -715,6 +914,21 @@ def predict_audio_all(audio_path):
 
     for name, model in _audio_models.items():
         try:
+            # superb_wav2vec2_er uses transformers pipeline
+            if name == "superb_wav2vec2_er":
+                _WAV2VEC_LABEL_MAP = {"neu": "neutral", "hap": "happy", "ang": "angry", "sad": "sad"}
+                out = model(audio_path)
+                if out and len(out) > 0:
+                    best = max(out, key=lambda x: x.get("score", 0))
+                    results[name] = {
+                        "label": _WAV2VEC_LABEL_MAP.get(best["label"], best["label"]),
+                        "conf": float(best["score"]),
+                        "probs": {_WAV2VEC_LABEL_MAP.get(r["label"], r["label"]): round(float(r["score"]), 4) for r in out},
+                    }
+                else:
+                    results[name] = {"label": "no result", "conf": 0, "probs": {}}
+                continue
+
             out = model.generate(input=audio_path, batch_size_s=300)
             if out and len(out) > 0:
                 # Parse output based on model type
@@ -730,11 +944,13 @@ def predict_audio_all(audio_path):
                         labels = first.get("labels", [])
                         scores = first.get("scores", [])
                         if labels and scores and len(labels) == len(scores):
+                            # Extract English part from "生气/angry" format
+                            clean_labels = [l.split("/")[-1].strip() if "/" in str(l) else str(l) for l in labels]
                             best_idx = int(np.argmax(np.asarray(scores, dtype=float)))
                             results[name] = {
-                                "label": str(labels[best_idx]),
+                                "label": clean_labels[best_idx],
                                 "conf": float(scores[best_idx]),
-                                "probs": {l: round(float(s), 4) for l, s in zip(labels, scores)},
+                                "probs": {l: round(float(s), 4) for l, s in zip(clean_labels, scores)},
                             }
                         else:
                             text = first.get("text", str(first))
@@ -785,14 +1001,27 @@ h1{color:#38bdf8;margin-bottom:16px;font-size:1.4em}
 .tab{padding:8px 20px;background:#1e293b;border:1px solid #334155;border-radius:8px;cursor:pointer;color:#94a3b8;font-size:14px;transition:.2s}
 .tab.active{background:#0f3460;color:#38bdf8;border-color:#38bdf8}
 .main{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.video-box{position:relative}
 .video-box video{width:640px;height:480px;border-radius:8px;border:2px solid #1e293b;background:#000}
+.video-box .cam-status{position:absolute;top:8px;left:8px;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;z-index:10}
+.cam-ok{background:#065f46;color:#6ee7b7}
+.cam-err{background:#7f1d1d;color:#fca5a5}
 canvas{display:none}
 .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-width:900px}
+.results-group{margin-bottom:16px}
+.group-title{font-size:13px;font-weight:700;color:#64748b;margin-bottom:8px;padding-left:4px;border-left:3px solid #334155;padding-left:8px}
 .card{background:#1e293b;padding:16px;border-radius:8px;border:1px solid #334155;transition:all .3s}
 .card.recommended{border-color:#f59e0b;background:#1e293b;box-shadow:0 0 12px rgba(245,158,11,0.3)}
-.card-title{font-size:14px;font-weight:700;color:#38bdf8;margin-bottom:8px}
-.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-left:6px}
-.badge{background:#f59e0b;color:#0f172a}
+.card-title{font-size:14px;font-weight:700;color:#38bdf8;margin-bottom:4px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.model-info{margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.model-desc{font-size:11px;color:#64748b}
+.model-url{font-size:10px;color:#38bdf8;text-decoration:none;padding:1px 6px;border:1px solid #334155;border-radius:3px}
+.model-url:hover{background:#1e293b;border-color:#38bdf8}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:#f59e0b;color:#0f172a}
+.badge-eval{background:#64748b;color:#f1f5f9}
+.size-tag{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:500;background:#1e293b;color:#94a3b8;border:1px solid #334155}
+.size-tag.mem{background:#1e3a5f;color:#7dd3fc;border-color:#1e4a7f}
+.time-tag{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:500;background:#1a2e1a;color:#86efac;border:1px solid #2d4a2d}
 .card-label{font-size:22px;font-weight:700;margin-bottom:8px}
 .bar-row{display:flex;align-items:center;margin:3px 0}
 .bar-name{width:60px;font-size:11px;color:#94a3b8}
@@ -804,7 +1033,14 @@ textarea{width:100%;height:60px;background:#1e293b;color:#e2e8f0;border:1px soli
 .btn{padding:8px 20px;background:#0f3460;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;cursor:pointer;font-size:13px;margin:8px 4px}
 .btn:hover{background:#1e40af}
 .hidden{display:none}
+.loading{text-align:center;padding:32px;color:#38bdf8}
+.loading::after{content:'';display:inline-block;width:20px;height:20px;border:2px solid #334155;border-top-color:#38bdf8;border-radius:50%;animation:spin .6s linear infinite;margin-left:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
 input[type=file]{color:#94a3b8;font-size:12px}
+/* Emotion colors */
+.emo-angry{color:#ef4444}.emo-happy{color:#fbbf24}.emo-sad{color:#60a5fa}
+.emo-neutral{color:#94a3b8}.emo-surprise{color:#c084fc}.emo-fear{color:#f97316}
+.emo-disgust{color:#84cc16}
 </style></head><body>
 <h1>多模态情绪识别实测</h1>
 <div class="tabs">
@@ -815,7 +1051,10 @@ input[type=file]{color:#94a3b8;font-size:12px}
 </div>
 <div class="main">
   <div>
-    <div class="video-box" id="videoBox"><video id="v" autoplay playsinline muted></video><canvas id="c" width="640" height="480"></canvas></div>
+    <div class="video-box" id="videoBox">
+      <div class="cam-status cam-err" id="camStatus">摄像头未开启</div>
+      <video id="v" autoplay playsinline muted></video><canvas id="c" width="640" height="480"></canvas>
+    </div>
     <div id="textBox" class="hidden" style="width:640px">
       <textarea id="txt" placeholder="输入中文文本..."></textarea>
       <button class="btn" onclick="sendText()">识别</button>
@@ -831,45 +1070,39 @@ input[type=file]{color:#94a3b8;font-size:12px}
 </div>
 <div class="status" id="st">连接中...</div>
 <script>
-let ws,currentTab='face',busy=false;
+let ws,currentTab='face',busy=false,busyTimer=null;
+const POSE_MIN_FRAMES=WS_POSE_MIN_FRAMES;
+const EMO_COLORS={angry:'#ef4444',happy:'#fbbf24',sad:'#60a5fa',neutral:'#94a3b8',surprise:'#c084fc',fear:'#f97316',disgust:'#84cc16',
+  'negative':'#ef4444','positive':'#fbbf24',
+  '愤怒':'#ef4444','开心':'#fbbf24','悲伤':'#60a5fa','平淡':'#94a3b8','关切':'#60a5fa','疑问':'#c084fc','惊奇':'#c084fc','厌恶':'#84cc16',
+  '消极':'#ef4444','积极':'#fbbf24','中性':'#94a3b8','很差':'#ef4444','较差':'#f97316','中等':'#94a3b8','较好':'#84cc16','很好':'#fbbf24'};
+const MODALITY_MAP={mo_thecreator_vit:'Face',trpakov_vit:'Face',abhilash88:'Face',onnx_fer_resnet18:'Face',hsemotion_b0:'Face',hsemotion_b2:'Face',deepface_emotion:'Face',fer_default:'Face',
+  'Chinese-Emotion':'Text','Erlangshen-110M':'Text','Erlangshen-330M':'Text','WJL110':'Text','UER-JD-Binary':'Text','UER-Dianping':'Text','UER-JD-Full':'Text',
+  emotion2vec_plus_large:'Audio',emotion2vec_plus_base:'Audio',superb_wav2vec2_er:'Audio',sensevoice_small:'Audio',
+  agcn:'Pose',ctrgcn:'Pose',bilstm:'Pose',stgcn:'Pose'};
 function switchTab(t,el){
   currentTab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');
   document.getElementById('videoBox').classList.toggle('hidden',t==='text'||t==='audio');
   document.getElementById('textBox').classList.toggle('hidden',t!=='text');
   document.getElementById('audioBox').classList.toggle('hidden',t!=='audio');
   document.getElementById('results').innerHTML='';
-  // If switching away from audio while recording, stop recording
-  if(t!=='audio'&&recording&&mediaRecorder){
-    mediaRecorder.stop();
-    recording=false;
-    document.getElementById('recordBtn').textContent='🎤 开始录音';
-    document.getElementById('recordBtn').style.background='#0f3460';
-    document.getElementById('recordStatus').textContent='点击按钮开始录音';
-  }
-  // Trigger new prediction for the current tab
-  if(t==='face'||t==='pose'){
-    // For face/pose, send current video frame
-    setTimeout(()=>{busy=false;send();},100);
-  }
+  if(t!=='audio'&&recording&&mediaRecorder){mediaRecorder.stop();recording=false;document.getElementById('recordBtn').textContent='🎤 开始录音';document.getElementById('recordBtn').style.background='#0f3460';document.getElementById('recordStatus').textContent='点击按钮开始录音';}
+  if(t==='face'||t==='pose'){setTimeout(()=>{busy=false;send();},100);}
 }
 let micStream=null;
 async function cam(){
-  const v=document.getElementById('v');
-  // Try video+audio together first (triggers both permission dialogs)
+  const v=document.getElementById('v'),cs=document.getElementById('camStatus');
   try{
     const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480},audio:true});
-    v.srcObject=stream;
-    micStream=stream;
-    console.log('Camera+Microphone OK');
+    v.srcObject=stream;micStream=stream;
+    cs.textContent='摄像头已开启';cs.className='cam-status cam-ok';
   }catch(err1){
-    console.log('Combined failed:', err1.message);
-    // Fallback: video only
     try{
       const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480},audio:false});
       v.srcObject=stream;
-      console.log('Camera only (no microphone detected)');
+      cs.textContent='摄像头已开启（无麦克风）';cs.className='cam-status cam-ok';
     }catch(err2){
-      console.error('Camera not available:', err2.message);
+      cs.textContent='摄像头不可用';cs.className='cam-status cam-err';
     }
   }
 }
@@ -878,106 +1111,197 @@ function send(){
   if(currentTab==='text'||currentTab==='audio')return;
   const v=document.getElementById('v'),c=document.getElementById('c'),ctx=c.getContext('2d');
   ctx.drawImage(v,0,0,640,480);
-  ws.send(JSON.stringify({image:c.toDataURL('image/jpeg',0.5),mode:currentTab}));
+  const t0=performance.now();
+  ws.send(JSON.stringify({image:c.toDataURL('image/jpeg',0.5),mode:currentTab,_t0:t0}));
   busy=true;
+  // Timeout: auto-reset after 10s to prevent stuck
+  if(busyTimer)clearTimeout(busyTimer);
+  busyTimer=setTimeout(()=>{busy=false;busyTimer=null;send();},10000);
 }
 function sendText(){
   if(!ws||ws.readyState!==1)return;
   const txt=document.getElementById('txt').value.trim();
   if(!txt)return;
-  document.getElementById('results').innerHTML='<div class="card"><div class="card-title">识别中...</div></div>';
-  ws.send(JSON.stringify({mode:'text',text:txt}));
+  document.getElementById('results').innerHTML='<div class="loading">识别中</div>';
+  ws.send(JSON.stringify({mode:'text',text:txt,_t0:performance.now()}));
 }
-// Audio recording
 let mediaRecorder=null,audioChunks=[],recording=false,recStream=null;
 async function toggleRecord(){
   if(!recording){
     try{
-      // Reuse the mic stream from cam() or request new one
       let stream=micStream;
-      if(!stream||stream.getAudioTracks().length===0){
-        stream=await navigator.mediaDevices.getUserMedia({audio:true});
-        micStream=stream;
-      }
-      // Clone tracks so stopping recording won't kill the mic stream
+      if(!stream||stream.getAudioTracks().length===0){stream=await navigator.mediaDevices.getUserMedia({audio:true});micStream=stream;}
       const clonedTracks=stream.getAudioTracks().map(t=>t.clone());
-      if(clonedTracks.length===0){
-        document.getElementById('recordStatus').textContent='麦克风不可用';
-        return;
-      }
+      if(clonedTracks.length===0){document.getElementById('recordStatus').textContent='麦克风不可用';return;}
       recStream=new MediaStream(clonedTracks);
       mediaRecorder=new MediaRecorder(recStream);
       audioChunks=[];
       mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
       mediaRecorder.onstop=async()=>{
-        // Stop cloned tracks only - micStream tracks remain alive
-        recStream.getTracks().forEach(t=>t.stop());
-        recStream=null;
+        recStream.getTracks().forEach(t=>t.stop());recStream=null;
         const blob=new Blob(audioChunks,{type:'audio/webm'});
         const reader=new FileReader();
         reader.onload=()=>{
-          if(!ws||ws.readyState!==1){
-            document.getElementById('recordStatus').textContent='连接已断开，请重试';
-            return;
-          }
-          document.getElementById('results').innerHTML='<div class="card"><div class="card-title">识别中...</div></div>';
-          ws.send(JSON.stringify({mode:'audio',audio:reader.result}));
+          if(!ws||ws.readyState!==1){document.getElementById('recordStatus').textContent='连接已断开，请重试';return;}
+          document.getElementById('results').innerHTML='<div class="loading">识别中</div>';
+          ws.send(JSON.stringify({mode:'audio',audio:reader.result,_t0:performance.now()}));
         };
         reader.readAsDataURL(blob);
       };
-      mediaRecorder.start();
-      recording=true;
-      document.getElementById('recordBtn').textContent='⏹ 停止录音';
-      document.getElementById('recordBtn').style.background='#c0392b';
+      mediaRecorder.start();recording=true;
+      document.getElementById('recordBtn').textContent='⏹ 停止录音';document.getElementById('recordBtn').style.background='#c0392b';
       document.getElementById('recordStatus').textContent='录音中...';
-    }catch(e){
-      document.getElementById('recordStatus').textContent='麦克风权限被拒绝';
-    }
+    }catch(e){document.getElementById('recordStatus').textContent='麦克风权限被拒绝';}
   }else{
-    mediaRecorder.stop();
-    recording=false;
-    document.getElementById('recordBtn').textContent='🎤 开始录音';
-    document.getElementById('recordBtn').style.background='#0f3460';
+    mediaRecorder.stop();recording=false;
+    document.getElementById('recordBtn').textContent='🎤 开始录音';document.getElementById('recordBtn').style.background='#0f3460';
     document.getElementById('recordStatus').textContent='识别中...';
   }
 }
-// 推荐模型列表
+// 推荐模型列表（后端动态更新大小）
 const RECOMMENDED_MODELS = {
   'mo_thecreator_vit': '⭐ 推荐',
   'trpakov_vit': '备选',
+  'abhilash88': '评测',
   'Chinese-Emotion': '⭐ 推荐',
   'Erlangshen-110M': '备选',
+  'Erlangshen-330M': '评测',
+  'WJL110': '评测',
+  'UER-JD-Binary': '评测',
+  'UER-Dianping': '评测',
+  'UER-JD-Full': '评测',
   'emotion2vec_plus_large': '⭐ 推荐',
   'emotion2vec_plus_base': '备选',
+  'superb_wav2vec2_er': '评测',
+  'sensevoice_small': '评测',
   'agcn': '⭐ 推荐',
   'ctrgcn': '备选',
+  'bilstm': '评测',
+  'stgcn': '评测',
+};
+let MODEL_SIZES = {};
+let MODEL_MEMORY = {};
+
+const MODEL_INFO={
+  // Face
+  mo_thecreator_vit:{desc:'👤 个人开发者 | 📊 FER2013（国外·3.6万张·7类） | 🏷️ 表情识别 | 🔧 视觉Transformer',url:'https://huggingface.co/mo-thecreator/vit-Facial-Expression-Recognition'},
+  trpakov_vit:{desc:'👤 个人开发者 | 📊 FER2013（国外·3.6万张·7类） | 🏷️ 表情识别 | 🔧 视觉Transformer',url:'https://huggingface.co/trpakov/vit-face-expression'},
+  abhilash88:{desc:'👤 个人开发者 | 📊 FER2013（国外·3.6万张·7类） | 🏷️ 表情识别 | 🔧 视觉Transformer',url:'https://huggingface.co/abhilash88/face-emotion-detection'},
+  onnx_fer_resnet18:{desc:'👤 开源社区 | 📊 FER2013（国外·3.6万张·7类） | 🏷️ 表情识别 | 🔧 轻量级CNN',url:'https://onnx.ai'},
+  hsemotion_b0:{desc:'👤 俄罗斯HSE大学 | 📊 AffectNet（国外·45万张·8类） | 🏷️ 表情识别 | 🔧 轻量级CNN',url:'https://github.com/HSE-asavchenko/face-emotion-recognition'},
+  hsemotion_b2:{desc:'👤 俄罗斯HSE大学 | 📊 AffectNet（国外·45万张·8类） | 🏷️ 表情识别 | 🔧 中等CNN',url:'https://github.com/HSE-asavchenko/face-emotion-recognition'},
+  deepface_emotion:{desc:'👤 土耳其开发者 | 📊 FER2013（国外·3.6万张·7类） | 🏷️ 表情识别 | 🔧 轻量级CNN',url:'https://github.com/serengil/deepface'},
+  fer_default:{desc:'👤 开源社区 | 📊 FER2013（国外·3.6万张·7类） | 🏷️ 表情识别 | 🔧 TFLite轻量模型',url:'https://github.com/justinshenk/fer'},
+  // Text
+  'Chinese-Emotion':{desc:'👤 台湾开发者 | 📊 中文多情绪对话（国内·1.5万条·8类） | 🏷️ 情绪识别 | 🔧 多语言预训练模型',url:'https://huggingface.co/Johnson8187/Chinese-Emotion'},
+  'Erlangshen-110M':{desc:'👤 IDEA研究院 | 📊 中文情感语料（国内·二分类） | 🏷️ 情感分析 | 🔧 中文预训练模型110M',url:'https://huggingface.co/IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment'},
+  'Erlangshen-330M':{desc:'👤 IDEA研究院 | 📊 中文情感语料（国内·二分类） | 🏷️ 情感分析 | 🔧 中文预训练模型330M',url:'https://huggingface.co/IDEA-CCNL/Erlangshen-Roberta-330M-Sentiment'},
+  'WJL110':{desc:'👤 个人开发者 | 📊 中文情绪语料（国内·三分类） | 🏷️ 情绪识别 | 🔧 中文预训练模型',url:'https://huggingface.co/WJL110/emotion-classifier'},
+  'UER-JD-Binary':{desc:'👤 UER框架 | 📊 京东评论（国内·二分类） | 🏷️ 情感分析 | 🔧 中文预训练模型',url:'https://huggingface.co/uer/roberta-base-finetuned-jd-binary-chinese'},
+  'UER-Dianping':{desc:'👤 UER框架 | 📊 大众点评（国内·二分类） | 🏷️ 情感分析 | 🔧 中文预训练模型',url:'https://huggingface.co/uer/roberta-base-finetuned-dianping-chinese'},
+  'UER-JD-Full':{desc:'👤 UER框架 | 📊 京东评论（国内·五分类1-5星） | 🏷️ 情感分析 | 🔧 中文预训练模型',url:'https://huggingface.co/uer/roberta-base-finetuned-jd-full-chinese'},
+  // Audio
+  emotion2vec_plus_large:{desc:'👤 阿里达摩院 | 📊 多语言语音（中英·10万小时） | 🏷️ 情感识别 | 🔧 自监督语音大模型',url:'https://modelscope.cn/models/iic/emotion2vec_plus_large'},
+  emotion2vec_plus_base:{desc:'👤 阿里达摩院 | 📊 多语言语音（中英·10万小时） | 🏷️ 情感识别 | 🔧 自监督语音模型',url:'https://modelscope.cn/models/iic/emotion2vec_plus_base'},
+  superb_wav2vec2_er:{desc:'👤 Facebook | 📊 IEMOCAP（国外英文·12小时·4类） | 🏷️ 情感识别 | 🔧 自监督语音模型',url:'https://huggingface.co/superb/wav2vec2-base-superb-er'},
+  sensevoice_small:{desc:'👤 阿里达摩院 | 📊 多语言语音（中英日粤·100万小时） | 🏷️ 情绪/语言/事件 | 🔧 多功能语音模型',url:'https://modelscope.cn/models/iic/SenseVoiceSmall'},
+  // Pose
+  agcn:{desc:'👤 南洋理工 | 📊 NTU-RGBD（新加坡·5.6万·60类动作） | 🏷️ 骨架情绪识别 | 🔧 自适应图卷积',url:'https://arxiv.org/abs/1805.07694'},
+  ctrgcn:{desc:'👤 中科院 | 📊 NTU-RGBD（新加坡·5.6万·60类动作） | 🏷️ 骨架情绪识别 | 🔧 拓扑细化图卷积',url:'https://github.com/Uason-Chen/CTR-GCN'},
+  bilstm:{desc:'👤 基线模型 | 📊 IEMOCAP（国外英文·双人对话骨架） | 🏷️ 骨架情绪识别 | 🔧 双向LSTM',url:'-'},
+  stgcn:{desc:'👤 开源社区 | 📊 NTU-RGBD（新加坡·5.6万·60类动作） | 🏷️ 骨架情绪识别 | 🔧 时空图卷积',url:'https://arxiv.org/abs/1801.07455'},
 };
 
-function showResults(d){
-  // Check if the results match the current tab
-  // If not, ignore them (stale response from previous tab)
-  if(d.mode && d.mode !== currentTab)return;
+function emoColor(label){
+  const l=(label||'').toLowerCase();
+  return EMO_COLORS[l]||'#38bdf8';
+}
 
-  const r=document.getElementById('results');r.innerHTML='';
-  // Reset audio status if in audio tab
-  if(currentTab==='audio'){
-    const rs=document.getElementById('recordStatus');
-    if(rs)rs.textContent='点击按钮开始录音';
-  }
-  if(!d.results)return;
-  Object.entries(d.results).forEach(([name,data])=>{
-    const card=document.createElement('div');
-    const isRecommended=RECOMMENDED_MODELS[name];
-    card.className='card' + (isRecommended && isRecommended.includes('推荐') ? ' recommended' : '');
-    const badge=isRecommended ? `<span class="badge">${isRecommended}</span>` : '';
-    card.innerHTML=`<div class="card-title">${name} ${badge}</div><div class="card-label">${data.label} (${data.conf.toFixed(3)})</div>`;
-    if(data.probs&&Object.keys(data.probs).length>0){
-      Object.entries(data.probs).sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{
-        const p=(v*100).toFixed(1),c=v>.3?'#38bdf8':v>.1?'#1e40af':'#1e293d';
-        card.innerHTML+=`<div class="bar-row"><span class="bar-name">${n}</span><div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${c}"></div></div><span class="bar-val">${v.toFixed(3)}</span></div>`;
-      });
+function showResults(d){
+  if(d.mode && d.mode !== currentTab)return;
+  if(d.model_sizes) MODEL_SIZES = d.model_sizes;
+  if(d.model_memory) MODEL_MEMORY = d.model_memory;
+
+  const elapsed=d._t0 ? Math.round(performance.now()-d._t0) : 0;
+  const r=document.getElementById('results');
+  if(currentTab==='audio'){const rs=document.getElementById('recordStatus');if(rs)rs.textContent='点击按钮开始录音';}
+  if(!d.results||Object.keys(d.results).length===0){
+    // Empty results (e.g. pose buffer not full yet) - show status instead of stuck loading
+    if(currentTab==='pose'){
+      r.innerHTML='<div class="card"><div class="card-title">姿态采集中... ('+elapsed+'ms)</div><div class="card-label" style="font-size:14px;color:#64748b">需要累积 '+POSE_MIN_FRAMES+' 帧才能识别</div></div>';
+    } else {
+      r.innerHTML='';
     }
-    r.appendChild(card);
+    return;
+  }
+  r.innerHTML='';
+
+  // Group by modality
+  const groups={};
+  Object.entries(d.results).forEach(([name,data])=>{
+    const mod=MODALITY_MAP[name]||'Other';
+    if(!groups[mod])groups[mod]=[];
+    groups[mod].push({name,data});
+  });
+
+  Object.entries(groups).forEach(([mod,items])=>{
+    const gDiv=document.createElement('div');
+    gDiv.className='results-group';
+    const titleDiv=document.createElement('div');
+    titleDiv.className='group-title';
+    titleDiv.textContent=mod+' ('+items.length+' models'+(elapsed?' · '+elapsed+'ms':'')+')';
+    gDiv.appendChild(titleDiv);
+
+    items.forEach(({name,data})=>{
+      const card=document.createElement('div');
+      const isRecommended=RECOMMENDED_MODELS[name];
+      card.className='card' + (isRecommended && isRecommended.indexOf('⭐')>=0 ? ' recommended' : '');
+      const badgeClass=isRecommended && isRecommended.indexOf('评测')>=0 ? 'badge badge-eval' : 'badge';
+      const badge=isRecommended ? '<span class="'+badgeClass+'">'+isRecommended+'</span>' : '';
+      const size=MODEL_SIZES[name];
+      const mem=MODEL_MEMORY[name];
+      const diskLabel=size ? (size>=1000?(size/1000).toFixed(1)+'GB':size+'MB') : '';
+      const memLabel=mem ? (mem>=1000?(mem/1000).toFixed(1)+'GB':mem+'MB') : '';
+      const sizeLabel=diskLabel ? '<span class="size-tag">Disk '+diskLabel+'</span>' : '';
+      const memLabelHtml=memLabel ? '<span class="size-tag mem">RAM '+memLabel+'</span>' : '';
+      const emoC=emoColor(data.label);
+
+      const titleDiv2=document.createElement('div');
+      titleDiv2.className='card-title';
+      titleDiv2.innerHTML=name+' '+badge+' '+sizeLabel+' '+memLabelHtml;
+      card.appendChild(titleDiv2);
+
+      // Model info (description + source URL)
+      const info=MODEL_INFO[name];
+      if(info){
+        const infoDiv=document.createElement('div');
+        infoDiv.className='model-info';
+        const descSpan='<span class="model-desc">'+info.desc+'</span>';
+        const urlLink=info.url&&info.url!=='-' ? '<a class="model-url" href="'+info.url+'" target="_blank" rel="noopener">source</a>' : '';
+        infoDiv.innerHTML=descSpan+' '+urlLink;
+        card.appendChild(infoDiv);
+      }
+
+      const labelDiv=document.createElement('div');
+      labelDiv.className='card-label';
+      labelDiv.style.color=emoC;
+      labelDiv.textContent=data.label+' ('+data.conf.toFixed(3)+')';
+      card.appendChild(labelDiv);
+
+      if(data.probs&&Object.keys(data.probs).length>0){
+        Object.entries(data.probs).sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{
+          const p=(v*100).toFixed(1);
+          const bc=emoColor(n);
+          const dimV=v>.3?v>.6?1:.7:.4;
+          const row=document.createElement('div');
+          row.className='bar-row';
+          row.innerHTML='<span class="bar-name">'+n+'</span><div class="bar-track"><div class="bar-fill" style="width:'+p+'%;background:'+bc+';opacity:'+dimV+'"></div></div><span class="bar-val">'+v.toFixed(3)+'</span>';
+          card.appendChild(row);
+        });
+      }
+      gDiv.appendChild(card);
+    });
+    r.appendChild(gDiv);
   });
 }
 function connect(){
@@ -990,6 +1314,7 @@ function connect(){
   ws.onopen=()=>{document.getElementById('st').textContent='已连接';send()};
   ws.onclose=()=>{document.getElementById('st').textContent='断开，重连中...';setTimeout(connect,2000)};
   ws.onmessage=e=>{
+    if(busyTimer){clearTimeout(busyTimer);busyTimer=null;}
     try{showResults(JSON.parse(e.data));}catch(err){}
     busy=false;send();
   };
@@ -1066,7 +1391,7 @@ async def ws_handler(websocket):
             else:
                 results = {}
 
-            await websocket.send(json.dumps({"mode": mode, "results": results}))
+            await websocket.send(json.dumps({"mode": mode, "results": results, "model_sizes": _model_sizes, "model_memory": _model_memory, "_t0": data.get("_t0", 0)}))
 
         except Exception as e:
             import traceback
@@ -1091,6 +1416,15 @@ def get_local_ip():
 
 
 def main():
+    global POSE_MIN_FRAMES, POSE_USE_FRAMES
+    import argparse
+    parser = argparse.ArgumentParser(description="多模态情绪识别模型评测平台")
+    parser.add_argument("--pose-min-frames", type=int, default=64, help="姿态识别最少帧数 (默认: 64)")
+    parser.add_argument("--pose-use-frames", type=int, default=96, help="送入模型的帧数 (默认: 96)")
+    args, _ = parser.parse_known_args()
+    POSE_MIN_FRAMES = args.pose_min_frames
+    POSE_USE_FRAMES = args.pose_use_frames
+
     local_ip = get_local_ip()
     ws_port = 8765
     https_port = 8766
@@ -1190,6 +1524,18 @@ def main():
     print(f"  Pose:  {pose_count} models loaded")
     print(f"  Text:  {text_count} models loaded")
     print(f"  Audio: {audio_count} models loaded")
+    print("-" * 50)
+    print("  Model sizes:")
+    for name, size in sorted(_model_sizes.items()):
+        tag = "⭐" if name in ("mo_thecreator_vit", "Chinese-Emotion", "emotion2vec_plus_large", "agcn") else "  "
+        size_str = f"{size/1000:.1f}GB" if size >= 1000 else f"{size}MB"
+        mem = _model_memory.get(name)
+        if mem is None or mem == 0:
+            # Fallback: estimate memory as ~1.5x disk size
+            mem = round(size * 1.5, 1)
+            _model_memory[name] = mem
+        mem_str = f" → 内存 {mem/1000:.1f}GB" if mem >= 1000 else f" → 内存 {mem}MB"
+        print(f"  {tag} {name}: 磁盘 {size_str}{mem_str}")
     print("=" * 50)
 
     total = face_count + pose_count + text_count + audio_count
@@ -1200,7 +1546,7 @@ def main():
     print("=" * 50 + "\n")
 
     # HTML - replace placeholder port with actual port
-    html = HTML.replace("WS_PORT", str(ws_port))
+    html = HTML.replace("WS_PORT", str(ws_port)).replace("WS_POSE_MIN_FRAMES", str(POSE_MIN_FRAMES))
 
     # HTTPS server
     class Handler(SimpleHTTPRequestHandler):
