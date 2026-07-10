@@ -1,0 +1,17 @@
+{
+  "manifest_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\data\\emotiontalk_skeleton\\skeleton_manifest.csv",
+  "out_dir": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\classic\\data\\emotiontalk_neutral_binary",
+  "task": "neutral_binary",
+  "subset": "upper_body_head",
+  "rows": 15019,
+  "splits": {
+    "train": 12123,
+    "val": 1467,
+    "test": 1429
+  },
+  "labels": {
+    "neutral": 8270,
+    "negative": 4762,
+    "positive": 1987
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "split": "test",
+  "rows": 1429,
+  "accuracy": 0.5710286913925823,
+  "macro_f1": 0.33497708042596597,
+  "uar": 0.35979517776048947,
+  "confusion_matrix": [
+    [
+      81,
+      342,
+      2
+    ],
+    [
+      104,
+      732,
+      5
+    ],
+    [
+      10,
+      150,
+      3
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "task": "three_class"
+}

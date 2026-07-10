@@ -1,0 +1,183 @@
+{
+  "model_name": "random_forest",
+  "feature_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\classic\\data\\emotiontalk_three_class\\features.csv",
+  "task": "three_class",
+  "train_rows": 12123,
+  "val_rows": 1467,
+  "test_rows": 1429,
+  "num_features": 273,
+  "val_metrics": {
+    "accuracy": 0.5289706884798909,
+    "macro_f1": 0.30328685077869894,
+    "uar": 0.3613494414896284,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.5710286913925823,
+    "macro_f1": 0.33497708042596597,
+    "uar": 0.35979517776048947,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "val_per_class_recall": {
+    "negative": 0.1326923076923077,
+    "neutral": 0.9412550066755674,
+    "positive": 0.010101010101010102
+  },
+  "test_per_class_recall": {
+    "negative": 0.19058823529411764,
+    "neutral": 0.8703923900118906,
+    "positive": 0.018404907975460124
+  },
+  "top_features": [
+    {
+      "feature": "vertical_motion_median",
+      "importance": 0.006936925998361538
+    },
+    {
+      "feature": "vertical_motion_mean",
+      "importance": 0.006484809672943522
+    },
+    {
+      "feature": "right_arm_angle_max",
+      "importance": 0.0064512582623749955
+    },
+    {
+      "feature": "lateral_motion_p10",
+      "importance": 0.0064263485332126955
+    },
+    {
+      "feature": "vertical_motion_p10",
+      "importance": 0.006400389240885932
+    },
+    {
+      "feature": "visibility_mean_min",
+      "importance": 0.006169579026563054
+    },
+    {
+      "feature": "visibility_mean_p10",
+      "importance": 0.006087080042763876
+    },
+    {
+      "feature": "lateral_motion_median",
+      "importance": 0.0059942349022775576
+    },
+    {
+      "feature": "shoulder_angle_median",
+      "importance": 0.005854954454426135
+    },
+    {
+      "feature": "visibility_mean_mean",
+      "importance": 0.005843327228372454
+    },
+    {
+      "feature": "stillness_slope",
+      "importance": 0.005816401650527699
+    },
+    {
+      "feature": "vertical_motion_p90",
+      "importance": 0.005671353381811996
+    },
+    {
+      "feature": "lateral_motion_p90",
+      "importance": 0.005608657769681547
+    },
+    {
+      "feature": "visibility_mean_p90",
+      "importance": 0.005537949322792679
+    },
+    {
+      "feature": "visibility_mean_max",
+      "importance": 0.005453541976435733
+    },
+    {
+      "feature": "visibility_mean_median",
+      "importance": 0.005421487681799873
+    },
+    {
+      "feature": "head_lateral_p90",
+      "importance": 0.005413278094345032
+    },
+    {
+      "feature": "vertical_motion_std",
+      "importance": 0.005374203999376732
+    },
+    {
+      "feature": "head_angle_median",
+      "importance": 0.005272914218731463
+    },
+    {
+      "feature": "head_lateral_max",
+      "importance": 0.005199667127921252
+    },
+    {
+      "feature": "shoulder_angle_p90",
+      "importance": 0.005158926437000992
+    },
+    {
+      "feature": "left_arm_angle_slope",
+      "importance": 0.005090245336028152
+    },
+    {
+      "feature": "lateral_motion_mean",
+      "importance": 0.005030936395751089
+    },
+    {
+      "feature": "quality_num_frames",
+      "importance": 0.005027057059039205
+    },
+    {
+      "feature": "wrist_height_mean_p90",
+      "importance": 0.0049639044084245475
+    },
+    {
+      "feature": "head_lateral_median",
+      "importance": 0.004960222938337425
+    },
+    {
+      "feature": "left_arm_angle_p10",
+      "importance": 0.004941752745982855
+    },
+    {
+      "feature": "lateral_motion_std",
+      "importance": 0.004941733862903898
+    },
+    {
+      "feature": "lateral_motion_slope",
+      "importance": 0.004823334926795791
+    },
+    {
+      "feature": "wrist_height_mean_max",
+      "importance": 0.004808044663714714
+    }
+  ],
+  "test_confusion_matrix": [
+    [
+      81,
+      342,
+      2
+    ],
+    [
+      104,
+      732,
+      5
+    ],
+    [
+      10,
+      150,
+      3
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

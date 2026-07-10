@@ -1,0 +1,14 @@
+{
+  "manifest_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\data\\emotiontalk_skeleton\\skeleton_manifest.csv",
+  "out_dir": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\classic\\data\\_smoke",
+  "task": "neutral_binary",
+  "subset": "upper_body_head",
+  "rows": 20,
+  "splits": {
+    "val": 20
+  },
+  "labels": {
+    "negative": 12,
+    "neutral": 8
+  }
+}

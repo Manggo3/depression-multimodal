@@ -1,0 +1,21 @@
+Validation
+              precision    recall  f1-score   support
+
+    negative       0.55      0.17      0.26       520
+     neutral       0.53      0.92      0.67       749
+    positive       0.00      0.00      0.00       198
+
+    accuracy                           0.53      1467
+   macro avg       0.36      0.36      0.31      1467
+weighted avg       0.46      0.53      0.44      1467
+
+Test
+              precision    recall  f1-score   support
+
+    negative       0.40      0.18      0.25       425
+     neutral       0.60      0.88      0.71       841
+    positive       0.33      0.01      0.01       163
+
+    accuracy                           0.57      1429
+   macro avg       0.45      0.36      0.33      1429
+weighted avg       0.51      0.57      0.50      1429

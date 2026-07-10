@@ -22,6 +22,7 @@ import ipaddress
 import json
 import os
 import signal
+import socket
 import ssl
 import sys
 import threading
@@ -35,7 +36,6 @@ os.environ["HF_DATASETS_OFFLINE"] = "1"
 
 import cv2
 import numpy as np
-import websockets
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -147,19 +147,23 @@ def load_all_face_models():
     detector = cv2.dnn.readNetFromCaffe(str(tmp_dir / "deploy.prototxt"), str(tmp_dir / "res10.caffemodel"))
 
     # ONNX fer_resnet18
-    import onnxruntime as ort
-    with _measure_load("onnx_fer_resnet18", PROJECT_ROOT / "src" / "face" / "fer_resnet18.onnx"):
-        session = ort.InferenceSession(
-            str(PROJECT_ROOT / "src" / "face" / "fer_resnet18.onnx"),
-            providers=["CPUExecutionProvider"]
-        )
-    _face_models["onnx_fer_resnet18"] = {
-        "detector": detector,
-        "session": session,
-        "input": session.get_inputs()[0].name,
-        "output": session.get_outputs()[0].name,
-        "labels": ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"],
-    }
+    try:
+        import onnxruntime as ort
+
+        with _measure_load("onnx_fer_resnet18", PROJECT_ROOT / "src" / "face" / "fer_resnet18.onnx"):
+            session = ort.InferenceSession(
+                str(PROJECT_ROOT / "src" / "face" / "fer_resnet18.onnx"),
+                providers=["CPUExecutionProvider"]
+            )
+        _face_models["onnx_fer_resnet18"] = {
+            "detector": detector,
+            "session": session,
+            "input": session.get_inputs()[0].name,
+            "output": session.get_outputs()[0].name,
+            "labels": ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"],
+        }
+    except (ImportError, Exception):
+        pass
 
     # HSEmotion B0
     import torch
@@ -505,29 +509,123 @@ def predict_face_all(frame):
 _pose_models = {}
 _pose_buffer = []
 _mp_pose = None  # Reuse MediaPipe Pose instance
+_pose_last_results = {}  # 上次识别结果（所有模型）
+_pose_last_time = 0  # 上次识别时间
+_pose_state_machines = {}  # 每个模型的状态机 {model_name: {current_state, candidate_state, candidate_count}}
+_pose_traditional_classifier = None
+_pose_simple_predict_fn = None
 POSE_MIN_FRAMES = 64   # 至少累积多少帧才开始识别（2秒@30fps）
-POSE_USE_FRAMES = 96   # 送入模型的帧数（与 GCN 模型训练一致）
-POSE_STATIC_THRESH = 1e-4  # 关键点帧间方差低于此值视为静止
+POSE_USE_FRAMES = 64   # 送入模型的帧数（与上半身模型训练一致，seq_len=64）
+POSE_STATIC_THRESH = 1e-3  # 关键点帧间方差低于此值视为静止（提高阈值，更容易触发）
 POSE_LABEL_MAP = {"ang": "angry", "sad": "sad", "neu": "neutral", "hap": "happy"}
+POSE_NEUTRAL_THRESH = 0.25  # neutral 优先级阈值：neutral 概率 >= 此值时输出 neutral
+POSE_INTERVAL_SEC = 0.5    # 识别间隔（秒），不是每帧都识别
+POSE_CONFIRM_COUNT = 3     # 需要连续 N 次确认才切换状态
+POSE_USE_MODEL = "ctrgcn"  # 只用最好的模型，可选: ctrgcn, agcn, stgcn, bilstm, simple
+POSE_USE_SIMPLE = False    # 是否使用简单规则分类器（优先级高于 POSE_USE_MODEL）
+POSE_STATIC_NEUTRAL_ENABLED = False
+POSE_CLASSIC_MODEL_PATH = ""
+POSE_CLASSIC_METADATA_PATH = ""
+POSE_SIMPLE_DEFAULT_MIN_FRAMES = 16
+POSE_SIMPLE_DEFAULT_USE_FRAMES = 32
+POSE_SIMPLE_DEFAULT_INTERVAL_SEC = 0.2
+POSE_SIMPLE_DEFAULT_CONFIRM_COUNT = 1
+
+# 上半身关键点索引（MediaPipe 33 点的前 23 个）
+UPPER_BODY_INDICES = list(range(0, 23))  # 0-22: 头部 + 上半身
 
 
-def _normalize_pose_seq(seq: np.ndarray) -> np.ndarray:
-    """归一化骨骼序列：以髋部为原点居中 + 按平均骨长缩放。
+def _normalize_pose_seq(seq: np.ndarray, num_joints: int = 23) -> np.ndarray:
+    """归一化骨骼序列。
 
-    与训练时 train_agcn.normalize_pose 保持一致。
+    对于上半身模型（23 关键点）：以肩部中点为原点
+    对于全身模型（33 关键点）：以髋部中点为原点
+
     输入 shape: (T, V, C)  其中 C=4 → [x, y, z, visibility]
     输出 shape: (T, V, C)
     """
     xyz = seq[:, :, :3].astype(np.float32)
     vis = seq[:, :, 3:4].astype(np.float32)
-    # 以左右髋关节中点为原点（MediaPipe joint 23/24）
-    root = (xyz[:, 23:24, :] + xyz[:, 24:25, :]) * 0.5
+
+    if num_joints <= 23:
+        # 上半身模型：以肩部中点为原点（MediaPipe joint 11/12）
+        root = (xyz[:, 11:12, :] + xyz[:, 12:13, :]) * 0.5
+    else:
+        # 全身模型：以髋部中点为原点（MediaPipe joint 23/24）
+        root = (xyz[:, 23:24, :] + xyz[:, 24:25, :]) * 0.5
+
     xyz = xyz - root
     # 按每帧平均骨长归一化
     scale = np.linalg.norm(xyz, axis=2, keepdims=False).mean(axis=1, keepdims=True)
     scale = np.maximum(scale, 1e-4).reshape(-1, 1, 1)
     xyz = xyz / scale
     return np.concatenate([xyz, vis], axis=2)
+
+
+def _pose_sentiment_group(label: str) -> str:
+    """Map simple pose labels to coarse sentiment groups for downstream fusion."""
+    label = (label or "").strip().lower()
+    if label in {"negative", "angry", "sad"}:
+        return "negative"
+    if label in {"positive", "happy"}:
+        return "positive"
+    return "neutral"
+
+
+def load_simple_pose_backend():
+    """Load the simple pose backend and optional traditional model."""
+    global _pose_traditional_classifier, _pose_simple_predict_fn
+
+    try:
+        from src.pose.simple_pose_classifier import (
+            TraditionalPoseClassifier,
+            predict_with_neutral_priority,
+        )
+    except Exception:
+        return False
+
+    _pose_simple_predict_fn = predict_with_neutral_priority
+    _pose_traditional_classifier = None
+
+    candidate_pairs = []
+    if POSE_CLASSIC_MODEL_PATH:
+        metadata_path = Path(POSE_CLASSIC_METADATA_PATH) if POSE_CLASSIC_METADATA_PATH else None
+        candidate_pairs.append((Path(POSE_CLASSIC_MODEL_PATH), metadata_path))
+
+    candidate_pairs.extend([
+        (
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "best_model.joblib",
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "best_model_meta.joblib",
+        ),
+        (
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "model.joblib",
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "metadata.joblib",
+        ),
+        (
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "best_model.pkl",
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "best_model_meta.pkl",
+        ),
+        (
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "model.pkl",
+            PROJECT_ROOT / "experiments" / "pose" / "classic" / "metadata.pkl",
+        ),
+    ])
+
+    for model_path, metadata_path in candidate_pairs:
+        if not model_path.exists():
+            continue
+        meta_arg = str(metadata_path) if metadata_path and metadata_path.exists() else None
+        try:
+            with _measure_load("simple", model_path):
+                _pose_traditional_classifier = TraditionalPoseClassifier.load(
+                    model_path=str(model_path),
+                    metadata_path=meta_arg,
+                )
+            break
+        except Exception:
+            _pose_traditional_classifier = None
+
+    return True
 
 
 def load_all_pose_models():
@@ -543,18 +641,30 @@ def load_all_pose_models():
 
     try:
         torch.load = _patched_torch_load
-        ckpt_dir = PROJECT_ROOT / "experiments" / "pose" / "benchmark"
+        # 使用上半身 23 关键点模型（seq_len=64）
+        ckpt_dir = PROJECT_ROOT / "experiments" / "pose" / "emotiontalk" / "upper_body"
         ckpt_map = {
-            "stgcn": "emotiontalk_stgcn/best_model.pt",
-            "bilstm": "emotiontalk_bilstm/best_model.pt",
-            "agcn": "emotiontalk_agcn/best_model.pt",
-            "ctrgcn": "emotiontalk_ctrgcn/best_model.pt",
+            "stgcn": "stgcn_seq64/best_model.pt",
+            "bilstm": "bilstm_seq64/best_model.pt",
+            "agcn": "agcn_seq64/best_model.pt",
+            "ctrgcn": "ctrgcn_seq64/best_model.pt",
+        }
+        # 如果上半身模型不存在，回退到全身模型
+        fallback_dir = PROJECT_ROOT / "experiments" / "pose" / "emotiontalk"
+        fallback_map = {
+            "stgcn": "stgcn/best_model.pt",
+            "bilstm": "bilstm/best_model.pt",
+            "agcn": "agcn/best_model.pt",
+            "ctrgcn": "ctrgcn/best_model.pt",
         }
 
         for name, rel in ckpt_map.items():
             p = ckpt_dir / rel
+            # 如果上半身模型不存在，尝试全身模型
             if not p.exists():
-                continue  # Silently skip if not found
+                p = fallback_dir / fallback_map.get(name, "")
+                if not p.exists():
+                    continue  # Silently skip if not found
 
             try:
                 with _measure_load(name, p):
@@ -567,7 +677,13 @@ def load_all_pose_models():
                         sd = ckpt
                     l2i = ckpt.get("label2id", {"ang": 0, "sad": 1, "neu": 2, "hap": 3})
                     i2l = {v: k for k, v in l2i.items()}
-                    num_joints = ckpt.get("num_joints", 33)
+                    # 对于 bilstm，从 input_dim 计算 num_joints
+                    if name == "bilstm" and "num_joints" not in ckpt:
+                        input_dim = ckpt.get("input_dim", 92)
+                        in_channels = ckpt.get("in_channels", 4)
+                        num_joints = input_dim // in_channels
+                    else:
+                        num_joints = ckpt.get("num_joints", 23)  # 默认 23（上半身）
                     in_channels = ckpt.get("in_channels", 4)
                     dropout = ckpt.get("dropout", 0.5)
                     edges = ckpt.get("edges")
@@ -603,11 +719,60 @@ def load_all_pose_models():
     return len(_pose_models)
 
 
+def _apply_state_machine(model_name, predicted_label, conf):
+    """状态机平滑：需要连续 N 次确认才切换状态。每个模型独立维护状态。"""
+    global _pose_state_machines
+
+    # 初始化模型的状态机
+    if model_name not in _pose_state_machines:
+        _pose_state_machines[model_name] = {
+            "current_state": "neutral",
+            "candidate_state": None,
+            "candidate_count": 0
+        }
+
+    sm = _pose_state_machines[model_name]
+
+    if predicted_label == sm["current_state"]:
+        # 与当前状态一致，重置候选
+        sm["candidate_state"] = None
+        sm["candidate_count"] = 0
+        return sm["current_state"]
+
+    if predicted_label == sm["candidate_state"]:
+        # 与候选状态一致，计数+1
+        sm["candidate_count"] += 1
+        if sm["candidate_count"] >= POSE_CONFIRM_COUNT:
+            # 连续确认，切换状态
+            sm["current_state"] = sm["candidate_state"]
+            sm["candidate_state"] = None
+            sm["candidate_count"] = 0
+    else:
+        # 新的候选状态
+        sm["candidate_state"] = predicted_label
+        sm["candidate_count"] = 1
+
+    return sm["current_state"]  # 返回当前状态，不切换
+
+
 def predict_pose_all(frame):
-    """Run all pose models on frame, return {model: {label, conf, probs}}."""
-    global _pose_buffer, _mp_pose
+    """Run all pose models on frame, return {model: {label, conf, probs}}.
+
+    评测方案：
+    1. 运行所有 4 个模型
+    2. 每个模型独立应用 neutral 优先级和状态机
+    3. 识别间隔 0.5 秒（不是每帧）
+    """
+    global _pose_buffer, _mp_pose, _pose_last_results, _pose_last_time
     import torch
     import mediapipe as mp
+    import time
+
+    # --- 控制识别频率：每 0.5 秒识别一次 ---
+    current_time = time.time()
+    if current_time - _pose_last_time < POSE_INTERVAL_SEC:
+        # 未到识别间隔，返回上次结果
+        return _pose_last_results
 
     # Try to create/reuse MediaPipe Pose instance
     try:
@@ -637,24 +802,68 @@ def predict_pose_all(frame):
         return {}
 
     # Ensure consistent sequence length for all models
-    seq = np.stack(_pose_buffer[-POSE_USE_FRAMES:])  # (T, V, C)
+    seq_full = np.stack(_pose_buffer[-POSE_USE_FRAMES:])  # (T, 33, C)
 
-    # --- 静止检测：关键点帧间方差过低时直接输出 neutral ---
-    xy_var = seq[:, :, :2].reshape(seq.shape[0], -1).var(axis=0).mean()
-    if xy_var < POSE_STATIC_THRESH:
+    # --- 提取上半身关键点（23 个）---
+    seq_upper = seq_full[:, UPPER_BODY_INDICES, :]  # (T, 23, C)
+
+    # --- 静止检测：用上半身关键点计算方差 ---
+    xy_var = seq_upper[:, :, :2].reshape(seq_upper.shape[0], -1).var(axis=0).mean()
+    if POSE_STATIC_NEUTRAL_ENABLED and xy_var < POSE_STATIC_THRESH:
         neutral_probs = {"angry": 0.0, "sad": 0.0, "neutral": 1.0, "happy": 0.0}
-        return {name: {"label": "neutral", "conf": 1.0, "probs": neutral_probs}
-                for name in _pose_models}
+        neutral_result = {"label": "neutral", "conf": 1.0, "probs": neutral_probs}
+        if POSE_USE_SIMPLE:
+            _pose_last_results = {"simple": neutral_result}
+        else:
+            _pose_last_results = {name: neutral_result for name in _pose_models}
+        _pose_last_time = current_time
+        return _pose_last_results
 
-    # --- 归一化：与训练时 train_agcn.normalize_pose 保持一致 ---
-    seq = _normalize_pose_seq(seq)
+    # --- 归一化：用上半身关键点 ---
+    seq = _normalize_pose_seq(seq_upper, num_joints=23)
+
+    # --- 使用简单/传统分类器 ---
+    if POSE_USE_SIMPLE:
+        try:
+            if _pose_simple_predict_fn is None:
+                raise RuntimeError("simple pose backend unavailable")
+            result = _pose_simple_predict_fn(
+                seq_upper,
+                neutral_thresh=POSE_NEUTRAL_THRESH,
+                num_classes=3,
+                classifier=_pose_traditional_classifier,
+            )
+            sentiment_group = _pose_sentiment_group(result["label"])
+            simple_result = {
+                "label": result["label"],
+                "conf": result["conf"],
+                "probs": result["probs"],
+                "sentiment_group": sentiment_group,
+            }
+            # 应用状态机
+            smoothed_label = _apply_state_machine("simple", result["label"], result["conf"])
+            simple_result["label"] = smoothed_label
+            simple_result["sentiment_group"] = _pose_sentiment_group(smoothed_label)
+            _pose_last_results = {"simple": simple_result}
+            _pose_last_time = current_time
+            return _pose_last_results
+        except Exception as e:
+            print(f"[POSE] Simple classifier error: {e}")
+            import traceback
+            traceback.print_exc()
+
+    # --- 检查深度模型是否可用 ---
+    if not _pose_models:
+        return {}
 
     results = {}
 
+    # --- 运行所有模型 ---
     for name, info in _pose_models.items():
         model = info["model"]
         i2l = info["i2l"]
         num_joints = info["num_joints"]
+
         try:
             with torch.no_grad():
                 x = torch.from_numpy(seq).float()
@@ -666,14 +875,45 @@ def predict_pose_all(frame):
                     x = x.unsqueeze(0).permute(0, 3, 1, 2)
                 logits = model(x)
                 pa = torch.softmax(logits, dim=1).numpy()[0]
+
+                # Neutral 优先级调整（静止坐姿场景）：
+                # 策略：如果 neutral 概率 >= 阈值，直接输出 neutral
+                # 否则输出最大概率的类别
+                neutral_idx = None
+                for idx_tmp, label_tmp in i2l.items():
+                    if label_tmp == "neu":
+                        neutral_idx = idx_tmp
+                        break
+
+                # 先取最大概率
                 idx = int(np.argmax(pa))
                 raw_label = i2l.get(idx, str(idx))
                 label = POSE_LABEL_MAP.get(raw_label, raw_label)
                 conf = float(pa[idx])
+
+                # Neutral 优先级：如果 neutral 概率 >= 阈值，输出 neutral
+                if neutral_idx is not None:
+                    neutral_prob = float(pa[neutral_idx])
+                    if neutral_prob >= POSE_NEUTRAL_THRESH:
+                        idx = neutral_idx
+                        raw_label = "neu"
+                        label = "neutral"
+                        conf = neutral_prob
+
                 probs = {POSE_LABEL_MAP.get(i2l.get(i, str(i)), i2l.get(i, str(i))): round(float(p), 4) for i, p in enumerate(pa)}
-                results[name] = {"label": label, "conf": conf, "probs": probs}
+
+                # --- 状态机平滑：连续 N 次确认才切换 ---
+                smoothed_label = _apply_state_machine(name, label, conf)
+                results[name] = {"label": smoothed_label, "conf": conf, "probs": probs}
+
         except Exception as e:
+            import traceback
+            print(f"[POSE] {name} error: {e}")
+            traceback.print_exc()
             results[name] = {"label": "error", "conf": 0, "probs": {}}
+
+    _pose_last_results = results
+    _pose_last_time = current_time
 
     return results
 
@@ -1079,7 +1319,7 @@ const EMO_COLORS={angry:'#ef4444',happy:'#fbbf24',sad:'#60a5fa',neutral:'#94a3b8
 const MODALITY_MAP={mo_thecreator_vit:'Face',trpakov_vit:'Face',abhilash88:'Face',onnx_fer_resnet18:'Face',hsemotion_b0:'Face',hsemotion_b2:'Face',deepface_emotion:'Face',fer_default:'Face',
   'Chinese-Emotion':'Text','Erlangshen-110M':'Text','Erlangshen-330M':'Text','WJL110':'Text','UER-JD-Binary':'Text','UER-Dianping':'Text','UER-JD-Full':'Text',
   emotion2vec_plus_large:'Audio',emotion2vec_plus_base:'Audio',superb_wav2vec2_er:'Audio',sensevoice_small:'Audio',
-  agcn:'Pose',ctrgcn:'Pose',bilstm:'Pose',stgcn:'Pose'};
+  agcn:'Pose',ctrgcn:'Pose',bilstm:'Pose',stgcn:'Pose',simple:'Pose'};
 function switchTab(t,el){
   currentTab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');
   document.getElementById('videoBox').classList.toggle('hidden',t==='text'||t==='audio');
@@ -1178,6 +1418,7 @@ const RECOMMENDED_MODELS = {
   'ctrgcn': '备选',
   'bilstm': '评测',
   'stgcn': '评测',
+  'simple': '规则',
 };
 let MODEL_SIZES = {};
 let MODEL_MEMORY = {};
@@ -1210,6 +1451,7 @@ const MODEL_INFO={
   ctrgcn:{desc:'👤 中科院 | 📊 NTU-RGBD（新加坡·5.6万·60类动作） | 🏷️ 骨架情绪识别 | 🔧 拓扑细化图卷积',url:'https://github.com/Uason-Chen/CTR-GCN'},
   bilstm:{desc:'👤 基线模型 | 📊 IEMOCAP（国外英文·双人对话骨架） | 🏷️ 骨架情绪识别 | 🔧 双向LSTM',url:'-'},
   stgcn:{desc:'👤 开源社区 | 📊 NTU-RGBD（新加坡·5.6万·60类动作） | 🏷️ 骨架情绪识别 | 🔧 时空图卷积',url:'https://arxiv.org/abs/1801.07455'},
+  simple:{desc:'👤 传统分类器 | 📊 上半身骨骼特征 | 🏷️ 三分类（positive/neutral/negative） | 🔧 可加载训练模型',url:'-'},
 };
 
 function emoColor(label){
@@ -1415,19 +1657,87 @@ def get_local_ip():
         s.close()
 
 
+def _safe_load_models(loader, modality_name):
+    """Load one modality without taking down the whole app on dependency failure."""
+    try:
+        return loader()
+    except Exception as e:
+        print(f"[WARN] Failed to load {modality_name} models: {e}")
+        return 0
+
+
+def _cli_has_option(option_name: str) -> bool:
+    """Return whether an option name is explicitly present in argv."""
+    return option_name in sys.argv
+
+
+def _port_is_available(port: int) -> bool:
+    """Return whether a TCP port is available on localhost."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind(("0.0.0.0", port))
+        except OSError:
+            return False
+    return True
+
+
+def _find_available_port_pair(ws_port: int, https_port: int, max_tries: int = 20):
+    """Find an available websocket/https port pair."""
+    cur_ws = int(ws_port)
+    cur_https = int(https_port)
+    for _ in range(max_tries):
+        if _port_is_available(cur_ws) and _port_is_available(cur_https):
+            return cur_ws, cur_https
+        cur_ws += 2
+        cur_https += 2
+    raise RuntimeError(
+        f"Could not find a free port pair starting from ws={ws_port}, https={https_port}"
+    )
+
+
 def main():
-    global POSE_MIN_FRAMES, POSE_USE_FRAMES
+    global POSE_MIN_FRAMES, POSE_USE_FRAMES, POSE_INTERVAL_SEC, POSE_CONFIRM_COUNT
+    global POSE_NEUTRAL_THRESH, POSE_USE_MODEL, POSE_USE_SIMPLE
+    global POSE_STATIC_NEUTRAL_ENABLED, POSE_CLASSIC_MODEL_PATH, POSE_CLASSIC_METADATA_PATH
     import argparse
     parser = argparse.ArgumentParser(description="多模态情绪识别模型评测平台")
     parser.add_argument("--pose-min-frames", type=int, default=64, help="姿态识别最少帧数 (默认: 64)")
     parser.add_argument("--pose-use-frames", type=int, default=96, help="送入模型的帧数 (默认: 96)")
+    parser.add_argument("--pose-interval", type=float, default=0.5, help="识别间隔秒数 (默认: 0.5)")
+    parser.add_argument("--pose-confirm", type=int, default=3, help="状态切换确认次数 (默认: 3)")
+    parser.add_argument("--pose-neutral-thresh", type=float, default=0.2, help="neutral 优先级阈值 (默认: 0.2)")
+    parser.add_argument("--pose-model", type=str, default="ctrgcn", choices=["ctrgcn", "agcn", "stgcn", "bilstm", "simple"], help="使用的模型 (默认: ctrgcn)")
+    parser.add_argument("--pose-simple", action="store_true", help="使用简单规则分类器（优先级高于 --pose-model）")
+    parser.add_argument("--pose-classic-model", type=str, default="", help="传统姿态分类模型路径（joblib/pkl）")
+    parser.add_argument("--pose-classic-metadata", type=str, default="", help="传统姿态分类模型元数据路径（可选）")
+    parser.add_argument("--pose-static-neutral", action="store_true", help="启用静止即 neutral 的启发式覆盖")
+    parser.add_argument("--ws-port", type=int, default=8765, help="WebSocket 端口 (默认: 8765)")
+    parser.add_argument("--https-port", type=int, default=8766, help="HTTPS 页面端口 (默认: 8766)")
     args, _ = parser.parse_known_args()
     POSE_MIN_FRAMES = args.pose_min_frames
     POSE_USE_FRAMES = args.pose_use_frames
+    POSE_INTERVAL_SEC = args.pose_interval
+    POSE_CONFIRM_COUNT = args.pose_confirm
+    POSE_NEUTRAL_THRESH = args.pose_neutral_thresh
+    POSE_USE_MODEL = args.pose_model
+    POSE_USE_SIMPLE = args.pose_simple or (args.pose_model == "simple")
+    POSE_CLASSIC_MODEL_PATH = args.pose_classic_model
+    POSE_CLASSIC_METADATA_PATH = args.pose_classic_metadata
+    POSE_STATIC_NEUTRAL_ENABLED = args.pose_static_neutral
+
+    if POSE_USE_SIMPLE:
+        if not _cli_has_option("--pose-min-frames"):
+            POSE_MIN_FRAMES = POSE_SIMPLE_DEFAULT_MIN_FRAMES
+        if not _cli_has_option("--pose-use-frames"):
+            POSE_USE_FRAMES = POSE_SIMPLE_DEFAULT_USE_FRAMES
+        if not _cli_has_option("--pose-interval"):
+            POSE_INTERVAL_SEC = POSE_SIMPLE_DEFAULT_INTERVAL_SEC
+        if not _cli_has_option("--pose-confirm"):
+            POSE_CONFIRM_COUNT = POSE_SIMPLE_DEFAULT_CONFIRM_COUNT
 
     local_ip = get_local_ip()
-    ws_port = 8765
-    https_port = 8766
+    ws_port, https_port = _find_available_port_pair(args.ws_port, args.https_port)
 
     cert_dir = Path(__file__).resolve().parent
     cert_file = str(cert_dir / "cert.pem")
@@ -1511,38 +1821,50 @@ def main():
     print("  Loading models...")
     print("=" * 50)
 
-    face_count = load_all_face_models()
-    pose_count = load_all_pose_models()
-    text_count = load_all_text_models()
-    audio_count = load_all_audio_models()
+    face_count = _safe_load_models(load_all_face_models, "face")
+    simple_pose_ready = load_simple_pose_backend()
+    pose_count = _safe_load_models(load_all_pose_models, "pose")
+    text_count = _safe_load_models(load_all_text_models, "text")
+    audio_count = _safe_load_models(load_all_audio_models, "audio")
 
     # Print summary
     print("\n" + "=" * 50)
     print("  MODEL STATUS SUMMARY")
     print("=" * 50)
     print(f"  Face:  {face_count} models loaded")
-    print(f"  Pose:  {pose_count} models loaded")
+    print(f"  Pose:  {pose_count} models loaded" + (" + Simple Rule Classifier" if POSE_USE_SIMPLE else ""))
+    print(f"  Pose simple backend: {'ready' if simple_pose_ready else 'unavailable'}")
     print(f"  Text:  {text_count} models loaded")
     print(f"  Audio: {audio_count} models loaded")
+    if POSE_USE_SIMPLE:
+        print("-" * 50)
+        print("  [INFO] Using Simple Pose Backend (3-class upper-body emotion)")
+        print("    - Features: handcrafted upper-body statistics")
+        print("    - Classes: positive / neutral / negative")
+        print(f"    - Runtime defaults: min_frames={POSE_MIN_FRAMES}, use_frames={POSE_USE_FRAMES}, interval={POSE_INTERVAL_SEC}, confirm={POSE_CONFIRM_COUNT}")
+        if _pose_traditional_classifier is not None:
+            print("    - Backend: traditional classifier")
+        else:
+            print("    - Backend: rule-based fallback")
     print("-" * 50)
     print("  Model sizes:")
     for name, size in sorted(_model_sizes.items()):
-        tag = "⭐" if name in ("mo_thecreator_vit", "Chinese-Emotion", "emotion2vec_plus_large", "agcn") else "  "
+        tag = "[*]" if name in ("mo_thecreator_vit", "Chinese-Emotion", "emotion2vec_plus_large", "agcn") else "   "
         size_str = f"{size/1000:.1f}GB" if size >= 1000 else f"{size}MB"
         mem = _model_memory.get(name)
         if mem is None or mem == 0:
             # Fallback: estimate memory as ~1.5x disk size
             mem = round(size * 1.5, 1)
             _model_memory[name] = mem
-        mem_str = f" → 内存 {mem/1000:.1f}GB" if mem >= 1000 else f" → 内存 {mem}MB"
+        mem_str = f" -> 内存 {mem/1000:.1f}GB" if mem >= 1000 else f" -> 内存 {mem}MB"
         print(f"  {tag} {name}: 磁盘 {size_str}{mem_str}")
     print("=" * 50)
 
     total = face_count + pose_count + text_count + audio_count
     if total == 0:
-        print("  ⚠️  No models loaded! Check errors above.")
+        print("  [WARN] No models loaded! Check errors above.")
     else:
-        print(f"  ✅ {total} models ready")
+        print(f"  [OK] {total} models ready")
     print("=" * 50 + "\n")
 
     # HTML - replace placeholder port with actual port
@@ -1567,6 +1889,11 @@ def main():
     print(f"  本机访问:   https://localhost:{https_port}")
     print(f"  局域网访问: https://{local_ip}:{https_port}")
     print("=" * 50)
+    print("  使用简单分类器：")
+    print("    python scripts/multimodal_eval_app.py --pose-simple")
+    print("    或")
+    print("    python scripts/multimodal_eval_app.py --pose-model simple")
+    print("=" * 50)
     print("  使麦克风正常工作的步骤：")
     print("  1. Chrome 地址栏输入: chrome://flags/#allow-insecure-localhost")
     print("  2. 将 'Allow invalid certificates for resources loaded from localhost' 设为 Enabled")
@@ -1585,6 +1912,13 @@ def main():
         stop_event.set()
 
     async def serve_ws():
+        try:
+            import websockets
+        except ImportError as e:
+            raise RuntimeError(
+                "websockets is required to run the realtime app. Install it with: pip install websockets"
+            ) from e
+
         # Handle Ctrl+C gracefully
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGINT, signal.SIGTERM):

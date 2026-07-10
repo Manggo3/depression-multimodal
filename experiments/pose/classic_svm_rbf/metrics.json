@@ -1,0 +1,62 @@
+{
+  "model_name": "svm_rbf",
+  "feature_csv": "D:\\LQ\\pythonProject\\抑郁症项目\\experiments\\pose\\classic\\data\\emotiontalk_three_class\\features.csv",
+  "task": "three_class",
+  "train_rows": 12123,
+  "val_rows": 1467,
+  "test_rows": 1429,
+  "num_features": 273,
+  "val_metrics": {
+    "accuracy": 0.5010224948875256,
+    "macro_f1": 0.4190243325004421,
+    "uar": 0.4318512830195073,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.5059482155353394,
+    "macro_f1": 0.4302415170243026,
+    "uar": 0.4426095082226554,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "val_per_class_recall": {
+    "negative": 0.2865384615384615,
+    "neutral": 0.7009345794392523,
+    "positive": 0.30808080808080807
+  },
+  "test_per_class_recall": {
+    "negative": 0.3764705882352941,
+    "neutral": 0.6016646848989299,
+    "positive": 0.3496932515337423
+  },
+  "top_features": [],
+  "test_confusion_matrix": [
+    [
+      160,
+      212,
+      53
+    ],
+    [
+      187,
+      506,
+      148
+    ],
+    [
+      15,
+      91,
+      57
+    ]
+  ],
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}
