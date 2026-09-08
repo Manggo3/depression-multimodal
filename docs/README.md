@@ -88,9 +88,26 @@ python scripts/utils/create_experiment_doc.py \
 
 The following documents already exist and should be preserved:
 
+- `v4/多模态情绪识别模型测试报告_V4_导师版.docx` - 当前导师阅读与项目组交接主版本
+- `v4/多模态情绪识别模型测试报告_V4_导师版.md` - 导师版可追溯源稿
+- `v4/多模态情绪识别模型测试选型与优化升级报告_V4.docx` - V4审计版，保留为指标复核材料
+- `v4/多模态情绪识别模型测试选型与优化升级报告_V4.md` - V4审计版源稿
+- `v4/V4_导师版重构结构大纲.md` - 导师版结构、读者定位与内容迁移说明
+- `v4/charts/` - V4 图表的 PNG 与 PDF 版本
 - `实验规范.md` - Overall experiment standards
 - `项目概览.md` - Project overview
 - `数据准备.md` - Data preparation guide
 - `标签对应关系表.md` - Label mapping table
 - `评测完成报告.md` - Evaluation completion report
 - Other research documents
+
+### Rebuild V4 Advisor Edition
+
+```powershell
+& 'D:\Software\Anaconda3\envs\lq_fptan\python.exe' scripts/report/audit_face_fer2013_labels.py
+& 'D:\Software\Anaconda3\envs\lq_fptan\python.exe' scripts/report/aggregate_pose_repeated_per_class.py
+& 'D:\Software\Anaconda3\envs\lq_fptan\python.exe' scripts/report/generate_v4_charts.py --out-dir docs/v4/charts
+& 'D:\Software\Anaconda3\envs\lq_multiEmo\python.exe' scripts/report/render_markdown_to_docx.py `
+  docs/v4/多模态情绪识别模型测试报告_V4_导师版.md `
+  docs/v4/多模态情绪识别模型测试报告_V4_导师版.docx
+```
