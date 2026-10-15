@@ -1,0 +1,2 @@
+﻿split,num_samples,acc,macro_f1,uar
+val,224,0.410714,0.334688,0.409005

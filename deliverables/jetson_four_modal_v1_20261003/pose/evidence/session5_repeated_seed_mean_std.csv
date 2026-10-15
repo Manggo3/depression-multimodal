@@ -1,0 +1,3 @@
+﻿model_name,num_runs,eval_acc_mean,eval_acc_std,eval_macro_f1_mean,eval_macro_f1_std,eval_uar_mean,eval_uar_std
+AGCN,5,0.451786,0.099681,0.373684,0.076438,0.470084,0.048316
+CTR-GCN,5,0.455357,0.134966,0.355915,0.117233,0.457891,0.137063

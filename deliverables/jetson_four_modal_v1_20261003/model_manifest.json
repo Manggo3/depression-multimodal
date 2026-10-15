@@ -1,0 +1,125 @@
+{
+  "bundle": {
+    "name": "jetson_four_modal_v1_20261003",
+    "created_date": "2026-10-03",
+    "source_project": "D:/LQ/pythonProject/抑郁症项目",
+    "status": "raw_portable_assets_verified_on_source_machine",
+    "target_hardware": "NVIDIA Jetson model not yet specified",
+    "converted_to_onnx_or_tensorrt": false
+  },
+  "modalities": {
+    "text": {
+      "role": "primary",
+      "model_id": "Johnson8187/Chinese-Emotion",
+      "framework": "transformers/PyTorch",
+      "relative_model_path": "text/model",
+      "weight_file": "text/model/model.safetensors",
+      "weight_size_bytes": 2239643272,
+      "weight_sha256": "A14B394A54FEE3E4A80ED391E30EC2E4E44A28DBBF6E30EC7978DBF917DA915B",
+      "metrics": {
+        "emotiontalk_accuracy": 0.5766,
+        "emotiontalk_macro_f1": 0.4899,
+        "johnson_dialogue_accuracy": 0.9628,
+        "johnson_dialogue_macro_f1": 0.9595
+      },
+      "caveat": "Johnson Dialogue is source-proximate; retain the lower EmotionTalk result when describing generalization."
+    },
+    "audio": {
+      "role": "primary",
+      "model_id": "iic/emotion2vec_plus_large",
+      "framework": "FunASR/PyTorch",
+      "relative_model_path": "audio/model",
+      "weight_file": "audio/model/model.pt",
+      "weight_size_bytes": 1945790254,
+      "weight_sha256": "BE501A01F26FCDC7663A062DFF86AF839AFBAEF7C4DE32F5E42D7E1AD2784DA4",
+      "input": {
+        "sample_rate_hz": 16000,
+        "channels": 1
+      },
+      "metrics": {
+        "csemotions_accuracy": 0.6704,
+        "csemotions_macro_f1": 0.6698,
+        "emotiontalk_accuracy_valid_predictions": 0.6346,
+        "emotiontalk_macro_f1_valid_predictions": 0.5589
+      },
+      "caveat": "EmotionTalk metrics must be interpreted with output coverage."
+    },
+    "face": {
+      "primary_standard": {
+        "model_id": "mo-thecreator/vit-Facial-Expression-Recognition",
+        "framework": "transformers/PyTorch",
+        "relative_model_path": "face/primary_standard/model",
+        "weight_file": "face/primary_standard/model/model.safetensors",
+        "weight_size_bytes": 343239356,
+        "weight_sha256": "ECCEE6DB15BCBF75168E2C1F3D76B40110B94E1DFEF618AF6FAB5EFCB9828618",
+        "input": {
+          "size": [224, 224],
+          "channels": 3,
+          "image_mean": [0.5, 0.5, 0.5],
+          "image_std": [0.5, 0.5, 0.5]
+        },
+        "metrics": {
+          "fer2013_accuracy": 0.9128,
+          "fer2013_macro_f1": 0.9120,
+          "fer2013_uar": 0.9066
+        },
+        "caveat": "Standard FER2013 best; not recommended as an unadapted dialogue-video deployment model."
+      },
+      "deployment_candidates": [
+        {
+          "name": "fer_resnet18_onnx",
+          "relative_path": "face/deployment_candidates/fer_resnet18.onnx",
+          "size_bytes": 44675165,
+          "sha256": "A8F02BA2D943308529D589D00831E31EDF300F2D6163526CF3AAC0F8F0FEC96D",
+          "emotiontalk_accuracy": 0.5162,
+          "emotiontalk_macro_f1": 0.3733,
+          "measured_fps": 22.9
+        },
+        {
+          "name": "hsemotion_b0",
+          "relative_path": "face/deployment_candidates/hsemotion_b0.pt",
+          "size_bytes": 16419305,
+          "sha256": "47C1423F3E6F50E3750BF7B0EDA7DB947C9CE0C2637E1766BF2187EDDC652B17",
+          "emotiontalk_accuracy": 0.4234,
+          "emotiontalk_macro_f1": 0.3797,
+          "measured_fps": 12.0
+        }
+      ]
+    },
+    "pose": {
+      "role": "primary_benchmark",
+      "model_name": "AGCN",
+      "framework": "PyTorch",
+      "relative_model_path": "pose/agcn/seeds",
+      "input": {
+        "seq_len": 96,
+        "num_joints": 21,
+        "in_channels": 4
+      },
+      "labels": {
+        "ang": 0,
+        "sad": 1,
+        "neu": 2,
+        "hap": 3
+      },
+      "formal_five_seed_metrics": {
+        "accuracy_mean": 0.451786,
+        "accuracy_std": 0.099681,
+        "macro_f1_mean": 0.373684,
+        "macro_f1_std": 0.076438,
+        "uar_mean": 0.470084,
+        "uar_std": 0.048316
+      },
+      "engineering_start_checkpoint": {
+        "seed": 72,
+        "relative_path": "pose/agcn/seeds/seed72/best_model.pt",
+        "size_bytes": 14002526,
+        "sha256": "5ABB1E24D1A2786776228E9998DE2187D3870E49F1602B268DF4CBE68A83E151",
+        "single_run_accuracy": 0.607143,
+        "single_run_macro_f1": 0.473475,
+        "single_run_uar": 0.511185
+      },
+      "caveat": "The five-seed mean is formal evidence; seed72 is only an engineering starting checkpoint."
+    }
+  }
+}

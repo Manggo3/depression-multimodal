@@ -1,0 +1,23 @@
+{
+  "native_labels": {
+    "LABEL_0": "平淡",
+    "LABEL_1": "关切",
+    "LABEL_2": "开心",
+    "LABEL_3": "愤怒",
+    "LABEL_4": "悲伤",
+    "LABEL_5": "疑问",
+    "LABEL_6": "惊奇",
+    "LABEL_7": "厌恶"
+  },
+  "three_class_mapping_used_by_v4_per_class_audit": {
+    "LABEL_0": "neutral",
+    "LABEL_1": "neutral",
+    "LABEL_2": "positive",
+    "LABEL_3": "negative",
+    "LABEL_4": "negative",
+    "LABEL_5": "neutral",
+    "LABEL_6": "neutral",
+    "LABEL_7": "negative"
+  },
+  "warning": "Other historical benchmark scripts used a drop strategy for some labels. Preserve the selected evaluation protocol when comparing metrics."
+}

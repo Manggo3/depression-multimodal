@@ -1,0 +1,33 @@
+{
+  "primary_standard_native_order": [
+    "anger",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "primary_standard_normalization": {
+    "anger": "angry"
+  },
+  "fer_resnet18_onnx_order": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "sad",
+    "surprise",
+    "neutral"
+  ],
+  "hsemotion_normalization": {
+    "anger": "angry",
+    "happiness": "happy",
+    "sadness": "sad",
+    "surprise": "surprise",
+    "disgust": "disgust",
+    "fear": "fear",
+    "neutral": "neutral",
+    "contempt": "neutral"
+  }
+}

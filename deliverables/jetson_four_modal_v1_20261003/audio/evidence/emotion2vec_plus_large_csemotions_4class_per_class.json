@@ -1,0 +1,128 @@
+{
+  "per_class": {
+    "angry": {
+      "precision": 0.9697,
+      "recall": 0.5565,
+      "f1": 0.7072,
+      "support": 115,
+      "tp": 64,
+      "fp": 2,
+      "fn": 51
+    },
+    "fearful": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0
+    },
+    "happy": {
+      "precision": 0.9796,
+      "recall": 0.5333,
+      "f1": 0.6906,
+      "support": 90,
+      "tp": 48,
+      "fp": 1,
+      "fn": 42
+    },
+    "neutral": {
+      "precision": 0.5103,
+      "recall": 1.0,
+      "f1": 0.6758,
+      "support": 74,
+      "tp": 74,
+      "fp": 71,
+      "fn": 0
+    },
+    "sad": {
+      "precision": 0.8431,
+      "recall": 0.5244,
+      "f1": 0.6466,
+      "support": 82,
+      "tp": 43,
+      "fp": 8,
+      "fn": 39
+    },
+    "surprised": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "tp": 0,
+      "fp": 47,
+      "fn": 0
+    }
+  },
+  "overall": {
+    "accuracy": 0.6343,
+    "macro_precision": 0.5504,
+    "macro_recall": 0.4357,
+    "macro_f1": 0.4534,
+    "weighted_precision": 0.8492,
+    "weighted_recall": 0.6343,
+    "weighted_f1": 0.6829,
+    "uar": 0.4357,
+    "total_samples": 361,
+    "correct_samples": 229
+  },
+  "confusion_matrix": {
+    "angry": {
+      "angry": 64,
+      "fearful": 1,
+      "happy": 1,
+      "neutral": 6,
+      "sad": 7,
+      "surprised": 36
+    },
+    "fearful": {
+      "angry": 0,
+      "fearful": 0,
+      "happy": 0,
+      "neutral": 0,
+      "sad": 0,
+      "surprised": 0
+    },
+    "happy": {
+      "angry": 1,
+      "fearful": 0,
+      "happy": 48,
+      "neutral": 29,
+      "sad": 1,
+      "surprised": 11
+    },
+    "neutral": {
+      "angry": 0,
+      "fearful": 0,
+      "happy": 0,
+      "neutral": 74,
+      "sad": 0,
+      "surprised": 0
+    },
+    "sad": {
+      "angry": 1,
+      "fearful": 2,
+      "happy": 0,
+      "neutral": 36,
+      "sad": 43,
+      "surprised": 0
+    },
+    "surprised": {
+      "angry": 0,
+      "fearful": 0,
+      "happy": 0,
+      "neutral": 0,
+      "sad": 0,
+      "surprised": 0
+    }
+  },
+  "labels": [
+    "angry",
+    "fearful",
+    "happy",
+    "neutral",
+    "sad",
+    "surprised"
+  ]
+}
